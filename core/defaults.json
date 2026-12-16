@@ -1,0 +1,75 @@
+{
+	"profileName": "recruiting-team",
+	"recruiter": {
+		"name": "Recruiter",
+		"role": "IT Recruiter",
+		"signature": {
+			"en": "Recruiter",
+			"uk": "Рекрутер"
+		},
+		"markets": ["Europe", "Remote"]
+	},
+	"company": {
+		"name": "Example Corp",
+		"type": "product",
+		"stakeholderTitle": "",
+		"contractType": "Full-time employment or B2B contract",
+		"hq": "Remote"
+	},
+	"ats": {
+		"type": "generic",
+		"label": ""
+	},
+	"crm": {
+		"type": "artifact",
+		"label": "",
+		"baseUrl": "",
+		"tokenFile": ""
+	},
+	"sourcing": {
+		"channels": ["linkedin-free", "github", "google-xray"],
+		"defaultLinkedinSource": "linkedin",
+		"maxPagesPerQuery": 10,
+		"dailyProfileCap": "80-100",
+		"pacingSeconds": "8-10",
+		"allowBrowserJs": false
+	},
+	"languages": {
+		"analysis": "English",
+		"stakeholder": "English",
+		"pitch": "English",
+		"screening": "English",
+		"candidate": ["English"]
+	},
+	"scoring": {
+		"weights": {
+			"mustHave": 60,
+			"niceToHave": 25,
+			"soft": 15
+		},
+		"thresholds": {
+			"strong": 80,
+			"call": 60
+		},
+		"knockoutsOnlyReject": true
+	},
+	"docs": {},
+	"skills": {
+		"enabled": []
+	},
+	"plugin": {
+		"name": "",
+		"displayName": "",
+		"version": "0.1.0",
+		"description": "End-to-end IT recruiting and sourcing toolkit: role analysis, ICP, sourcing strategy, LinkedIn/GitHub sourcing, screening cards, and candidate rejections.",
+		"suggestedPrompts": [
+			"Analyze this JD and build the role package + LinkedIn pitch",
+			"Build an ICP matrix and sourcing strategy for this role",
+			"Screen this candidate's CV and LinkedIn against the role ICP"
+		]
+	},
+	"output": {
+		"dir": "",
+		"targets": ["claude-plugin", "antigravity-plugin", "skill-zip"]
+	}
+}

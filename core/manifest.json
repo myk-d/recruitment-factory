@@ -1,0 +1,70 @@
+{
+	"skills": [
+		"role-analysis-hr-script",
+		"candidate-icp-builder",
+		"sourcing-strategy-generator",
+		"linkedin-candidate-sourcing",
+		"linkedin-multisourcing",
+		"github-candidate-sourcing",
+		"sourcer-screening-card",
+		"candidate-rejection"
+	],
+	"files": {
+		"role-analysis-hr-script": [
+			"shared:role-protocol",
+			"shared:safety",
+			"ats:current",
+			"doc:company",
+			"doc:recruiter",
+			"doc:communicationStyle",
+			"doc:techGlossary"
+		],
+		"candidate-icp-builder": [
+			"shared:role-protocol",
+			"shared:scoring",
+			"ats:current",
+			"doc:recruiter",
+			"doc:techGlossary"
+		],
+		"sourcing-strategy-generator": [
+			"shared:role-protocol",
+			"sourcing:enabled",
+			"doc:recruiter"
+		],
+		"linkedin-candidate-sourcing": [
+			"shared:role-protocol",
+			"shared:safety",
+			"crm:current",
+			"sourcing:linkedin-salesnav",
+			"sourcing:linkedin-free"
+		],
+		"linkedin-multisourcing": [
+			"shared:role-protocol",
+			"shared:safety",
+			"crm:current",
+			"sourcing:linkedin-salesnav",
+			"sourcing:linkedin-free"
+		],
+		"github-candidate-sourcing": [
+			"shared:role-protocol",
+			"shared:safety",
+			"crm:current",
+			"sourcing:github",
+			"doc:communicationStyle"
+		],
+		"sourcer-screening-card": [
+			"shared:role-protocol",
+			"shared:safety",
+			"shared:scoring",
+			"ats:current",
+			"doc:company",
+			"doc:techGlossary",
+			"doc:communicationStyle"
+		],
+		"candidate-rejection": [
+			"shared:safety",
+			"doc:communicationStyle",
+			"doc:company"
+		]
+	}
+}

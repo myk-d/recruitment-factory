@@ -1,0 +1,455 @@
+#!/usr/bin/env node
+// rf (recruitment-factory) — generates recruiting & sourcing plugins (Claude Cowork/Code, Antigravity)
+// and standalone .skill bundles from one profile config.json.
+// No dependencies. Node >= 18. Works on Linux, macOS and Windows.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { writeZipFile } from './zip.mjs';
+
+const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const VERSION = JSON.parse(fs.readFileSync(path.join(HOME, 'package.json'), 'utf8')).version;
+
+const VALID_TARGETS = ['claude-plugin', 'antigravity-plugin', 'skill-zip'];
+const DOC_FILES = {
+	company: 'company.md',
+	recruiter: 'recruiter.md',
+	communicationStyle: 'communication-style.md',
+	techGlossary: 'tech-glossary.md',
+};
+const ATS_LABELS = {
+	peopleforce: 'PeopleForce',
+	greenhouse: 'Greenhouse',
+	lever: 'Lever',
+	ashby: 'Ashby',
+	workable: 'Workable',
+	generic: 'ATS',
+	markdown: 'local markdown tracker',
+};
+const CRM_LABELS = {
+	'rest-api': 'Candidate CRM API',
+	artifact: 'Role Sourcing Artifact',
+	markdown: 'Local Shortlist File',
+};
+
+// ---------- utils ----------
+const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const exists = (f) => fs.existsSync(f);
+const write = (f, data, mode) => {
+	fs.mkdirSync(path.dirname(f), { recursive: true });
+	fs.writeFileSync(f, data);
+	if (mode) fs.chmodSync(f, mode);
+};
+const die = (msg) => {
+	console.error(`rf: ${msg}`);
+	process.exit(1);
+};
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const merge = (a, b) => {
+	if (!isObj(a) || !isObj(b)) return b === undefined ? a : b;
+	const out = { ...a };
+	for (const [k, v] of Object.entries(b)) out[k] = merge(a[k], v);
+	return out;
+};
+const get = (obj, key) => (key === '.' ? (obj && '.' in obj ? obj['.'] : obj) : key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj));
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : isObj(v) ? v.enabled !== false && Object.keys(v).length > 0 : !!v);
+const fmt = (v) => (Array.isArray(v) ? v.join(', ') : v ?? '');
+
+// ---------- discovery ----------
+export const listAdapters = (kind) =>
+	fs
+		.readdirSync(path.join(HOME, 'adapters', kind))
+		.filter((f) => f.endsWith('.md'))
+		.map((f) => f.replace(/\.md$/, ''))
+		.sort();
+export const listExamples = () =>
+	fs
+		.readdirSync(path.join(HOME, 'examples'))
+		.filter((d) => exists(path.join(HOME, 'examples', d, 'config.json')))
+		.sort();
+
+const DEFAULTS = () => readJson(path.join(HOME, 'core', 'defaults.json'));
+const MANIFEST = () => readJson(path.join(HOME, 'core', 'manifest.json'));
+
+// ---------- template renderer ----------
+// {{a.b}}  value (arrays -> comma-separated)     {{#a}}..{{/a}} if truthy     {{^a}}..{{/a}} if falsy
+// {{#each a}}..{{.}} / {{field}}..{{/each}}      {{> ats/current}} / {{> crm/current}} / {{> sourcing/<name>}} / {{> shared/<name>}}
+export function render(tpl, ctx, root = ctx, depth = 0) {
+	if (depth > 20) throw new Error('template nesting too deep');
+	tpl = tpl.replace(/\{\{>\s*([\w./-]+)\s*\}\}/g, (_, name) => {
+		const [kind, item] = name.split('/');
+		let f;
+		if (kind === 'ats') f = path.join(HOME, 'adapters', 'ats', `${item === 'current' ? root.ats.type : item}.md`);
+		else if (kind === 'crm') f = path.join(HOME, 'adapters', 'crm', `${item === 'current' ? root.crm.type : item}.md`);
+		else if (kind === 'sourcing') f = path.join(HOME, 'adapters', 'sourcing', `${item}.md`);
+		else if (kind === 'shared') f = path.join(HOME, 'core', 'shared', `${item}.md`);
+		else throw new Error(`unknown partial kind: ${name}`);
+		if (!exists(f)) throw new Error(`partial not found: ${name} (${f})`);
+		return render(fs.readFileSync(f, 'utf8'), ctx, root, depth + 1);
+	});
+	tpl = tpl.replace(/\{\{#each ([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, key, body) =>
+		(get(ctx, key) ?? get(root, key) ?? [])
+			.map((item) => render(body, isObj(item) ? { ...root, ...item, '.': item } : { ...root, '.': item }, root, depth + 1))
+			.join(''),
+	);
+	tpl = tpl.replace(/\{\{([#^])([\w.]+)\}\}([\s\S]*?)\{\{\/\2\}\}/g, (_, op, key, body) => {
+		const v = get(ctx, key) ?? get(root, key);
+		return (op === '#') === truthy(v) ? render(body, ctx, root, depth + 1) : '';
+	});
+	return tpl.replace(/\{\{([\w.]+)\}\}/g, (_, key) => {
+		const v = get(ctx, key) ?? get(root, key);
+		if (v === undefined) throw new Error(`missing config value: ${key}`);
+		return fmt(v);
+	});
+}
+
+// ---------- config loading ----------
+export function resolveConfigPath(input) {
+	const p = input ? path.resolve(input) : process.cwd();
+	if (exists(p) && fs.statSync(p).isFile()) return p;
+	for (const candidate of [path.join(p, 'config.json'), path.join(p, '.rf', 'config.json')]) {
+		if (exists(candidate)) return candidate;
+	}
+	die(`no config.json found in ${p}. Pass a profile directory/file or run \`rf init <dir>\`.`);
+}
+
+export function loadConfig(configPath) {
+	const absPath = resolveConfigPath(configPath);
+	const profileDir = path.dirname(absPath);
+	const user = readJson(absPath);
+	const cfg = merge(DEFAULTS(), user);
+
+	const atsList = listAdapters('ats');
+	const crmList = listAdapters('crm');
+	const sourcingList = listAdapters('sourcing');
+
+	if (!atsList.includes(cfg.ats?.type)) die(`ats.type "${cfg.ats?.type}" — expected one of: ${atsList.join(', ')}`);
+	if (!crmList.includes(cfg.crm?.type)) die(`crm.type "${cfg.crm?.type}" — expected one of: ${crmList.join(', ')}`);
+	for (const ch of cfg.sourcing?.channels ?? []) {
+		if (!sourcingList.includes(ch)) die(`unknown sourcing channel "${ch}" — expected one of: ${sourcingList.join(', ')}`);
+	}
+	for (const t of cfg.output?.targets ?? []) {
+		if (!VALID_TARGETS.includes(t)) die(`unknown target "${t}" — expected one of: ${VALID_TARGETS.join(', ')}`);
+	}
+
+	// Derived helper flags for templates
+	cfg.rfVersion = VERSION;
+	cfg.ats.label ||= ATS_LABELS[cfg.ats.type] ?? cfg.ats.type;
+	cfg.crm.label ||= CRM_LABELS[cfg.crm.type] ?? cfg.crm.type;
+	cfg.crm.isRestApi = cfg.crm.type === 'rest-api';
+	cfg.crm.isArtifact = cfg.crm.type === 'artifact';
+	cfg.crm.isMarkdown = cfg.crm.type === 'markdown';
+
+	cfg.company.isOutsourcing = cfg.company.type === 'outsourcing';
+	cfg.company.stakeholderTitle ||= cfg.company.isOutsourcing ? 'Resource Manager' : 'Hiring Manager';
+
+	const channels = cfg.sourcing.channels ?? [];
+	cfg.sourcing.hasSalesNav = channels.includes('linkedin-salesnav');
+	cfg.sourcing.hasLinkedinFree = channels.includes('linkedin-free');
+	cfg.sourcing.hasGithub = channels.includes('github');
+	cfg.sourcing.hasXray = channels.includes('google-xray');
+	if (cfg.sourcing.defaultLinkedinSource === 'salesnav' && !cfg.sourcing.hasSalesNav) {
+		cfg.sourcing.defaultLinkedinSource = 'linkedin';
+	}
+	cfg.sourcing.defaultIsSalesNav = cfg.sourcing.defaultLinkedinSource === 'salesnav';
+	cfg.sourcing.defaultLinkedinLabel = cfg.sourcing.defaultIsSalesNav ? 'LinkedIn Sales Navigator' : 'regular LinkedIn search';
+
+	cfg.recruiter.signature ||= {};
+	cfg.recruiter.signature.en ||= cfg.recruiter.name;
+	cfg.recruiter.signature.uk ||= cfg.recruiter.name;
+
+	cfg.plugin.name ||= `${cfg.profileName || 'recruiting'}-kit`.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+	cfg.plugin.displayName ||= cfg.plugin.name;
+	cfg.plugin.version ||= VERSION;
+
+	return { cfg, profileDir, configPath: absPath, manifest: MANIFEST() };
+}
+
+function docSource(cfg, profileDir, key) {
+	const local = cfg.docs?.[key];
+	if (local) {
+		const p = path.resolve(profileDir, local);
+		if (exists(p)) return { path: p, source: 'local' };
+	}
+	return { path: path.join(HOME, 'core', 'shared', DOC_FILES[key]), source: 'default' };
+}
+
+function walkFiles(dir, prefix = '') {
+	const out = [];
+	if (!exists(dir)) return out;
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const full = path.join(dir, entry.name);
+		const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+		if (entry.isDirectory()) out.push(...walkFiles(full, rel));
+		else out.push({ full, rel });
+	}
+	return out;
+}
+
+// Render all enabled skills into an in-memory map: skillName -> [{ rel, data, mode }]
+export function renderSkills(cfg, profileDir, manifest) {
+	const enabledSkills = cfg.skills?.enabled?.length ? cfg.skills.enabled : manifest.skills;
+	const skillsMap = new Map();
+
+	for (const skill of enabledSkills) {
+		if (!manifest.skills.includes(skill)) die(`unknown skill "${skill}" in config`);
+		const skillSrcDir = path.join(HOME, 'core', 'skills', skill);
+		if (!exists(skillSrcDir)) die(`skill directory missing: ${skillSrcDir}`);
+
+		const files = [];
+		// 1. Copy/render everything inside core/skills/<skill>/
+		for (const { full, rel } of walkFiles(skillSrcDir)) {
+			const isText = /\.(md|sh|css|txt|json)$/i.test(rel);
+			const data = isText ? render(fs.readFileSync(full, 'utf8'), cfg) : fs.readFileSync(full);
+			const mode = rel.endsWith('.sh') ? 0o755 : 0o644;
+			files.push({ rel, data: Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8'), mode });
+		}
+
+		// 2. Attach references defined in manifest.files[skill]
+		for (const ref of manifest.files[skill] ?? []) {
+			const [kind, key] = ref.split(':');
+			let srcPath;
+			let outName;
+			if (kind === 'shared') {
+				srcPath = path.join(HOME, 'core', 'shared', `${key}.md`);
+				outName = `references/${key}.md`;
+			} else if (kind === 'doc') {
+				srcPath = docSource(cfg, profileDir, key).path;
+				outName = `references/${DOC_FILES[key]}`;
+			} else if (kind === 'ats') {
+				srcPath = path.join(HOME, 'adapters', 'ats', `${cfg.ats.type}.md`);
+				outName = 'references/ats.md';
+			} else if (kind === 'crm') {
+				srcPath = path.join(HOME, 'adapters', 'crm', `${cfg.crm.type}.md`);
+				outName = 'references/crm.md';
+			} else if (kind === 'sourcing') {
+				if (key === 'enabled') {
+					for (const ch of cfg.sourcing.channels) {
+						const chPath = path.join(HOME, 'adapters', 'sourcing', `${ch}.md`);
+						const rendered = render(fs.readFileSync(chPath, 'utf8'), cfg);
+						files.push({ rel: `references/sourcing-${ch}.md`, data: Buffer.from(rendered, 'utf8'), mode: 0o644 });
+					}
+					continue;
+				}
+				srcPath = path.join(HOME, 'adapters', 'sourcing', `${key}.md`);
+				outName = `references/sourcing-${key}.md`;
+			} else {
+				die(`unknown manifest reference "${ref}" for skill "${skill}"`);
+			}
+			const rendered = render(fs.readFileSync(srcPath, 'utf8'), cfg);
+			files.push({ rel: outName, data: Buffer.from(rendered, 'utf8'), mode: 0o644 });
+		}
+
+		skillsMap.set(skill, files);
+	}
+
+	return skillsMap;
+}
+
+function buildPluginReadme(cfg, skills) {
+	return [
+		`# ${cfg.plugin.displayName}`,
+		'',
+		cfg.plugin.description,
+		'',
+		`- **Company:** ${cfg.company.name} (${cfg.company.type})`,
+		`- **Recruiter:** ${cfg.recruiter.name}`,
+		`- **ATS:** ${cfg.ats.label} (\`${cfg.ats.type}\`)`,
+		`- **Candidate CRM:** ${cfg.crm.label} (\`${cfg.crm.type}\`)`,
+		`- **Default LinkedIn search:** ${cfg.sourcing.defaultLinkedinLabel}`,
+		`- **Generated by:** recruitment-factory v${cfg.rfVersion}`,
+		'',
+		'## Included skills',
+		'',
+		...skills.map((s) => `- \`${s}\``),
+		'',
+	].join('\n');
+}
+
+function buildAntigravityRules(cfg, profileDir) {
+	const parts = [
+		`# ${cfg.plugin.displayName} — Always-On Rules`,
+		'',
+		render(fs.readFileSync(path.join(HOME, 'core', 'shared', 'safety.md'), 'utf8'), cfg).trim(),
+		'',
+		'---',
+		'',
+		render(fs.readFileSync(path.join(HOME, 'core', 'shared', 'role-protocol.md'), 'utf8'), cfg).trim(),
+		'',
+		'---',
+		'',
+		render(fs.readFileSync(docSource(cfg, profileDir, 'communicationStyle').path, 'utf8'), cfg).trim(),
+		'',
+	];
+	return parts.join('\n');
+}
+
+// ---------- commands ----------
+export function cmdBuild(configPath, opts = {}) {
+	const { cfg, profileDir, manifest } = loadConfig(configPath);
+	const targets = opts.targets?.length ? opts.targets : cfg.output.targets;
+	for (const t of targets) {
+		if (!VALID_TARGETS.includes(t)) die(`unknown target "${t}" — expected one of: ${VALID_TARGETS.join(', ')}`);
+	}
+	const outDir = opts.out ? path.resolve(opts.out) : path.resolve(HOME, cfg.output.dir || path.join('dist', cfg.profileName || cfg.plugin.name));
+	fs.rmSync(outDir, { recursive: true, force: true });
+	fs.mkdirSync(outDir, { recursive: true });
+
+	const skillsMap = renderSkills(cfg, profileDir, manifest);
+	const skillNames = [...skillsMap.keys()];
+	const readme = buildPluginReadme(cfg, skillNames);
+	const built = [];
+
+	if (targets.includes('claude-plugin')) {
+		const cpDir = path.join(outDir, 'claude-plugin');
+		const cpManifest = {
+			name: cfg.plugin.name,
+			version: cfg.plugin.version,
+			description: cfg.plugin.description,
+			author: { name: cfg.recruiter.name },
+		};
+		const bundleEntries = [
+			{ name: '.claude-plugin/plugin.json', data: Buffer.from(JSON.stringify(cpManifest, null, 2) + '\n', 'utf8'), mode: 0o644 },
+			{ name: 'README.md', data: Buffer.from(readme, 'utf8'), mode: 0o644 },
+		];
+		for (const [skill, files] of skillsMap) {
+			for (const f of files) {
+				bundleEntries.push({ name: `skills/${skill}/${f.rel}`, data: f.data, mode: f.mode });
+			}
+		}
+		for (const e of bundleEntries) write(path.join(cpDir, e.name), e.data, e.mode);
+		const pluginArchive = path.join(outDir, `${cfg.plugin.name}.plugin`);
+		writeZipFile(pluginArchive, bundleEntries);
+		built.push(`claude-plugin (${path.relative(process.cwd(), pluginArchive)})`);
+	}
+
+	if (targets.includes('antigravity-plugin')) {
+		const agDir = path.join(outDir, 'antigravity-plugin');
+		// Strictly valid Antigravity plugin.json top-level fields only
+		const agManifest = {
+			name: cfg.plugin.name,
+			displayName: cfg.plugin.displayName,
+			version: cfg.plugin.version,
+			description: cfg.plugin.description,
+		};
+		if (cfg.plugin.suggestedPrompts?.length) agManifest.suggestedPrompts = cfg.plugin.suggestedPrompts.slice(0, 3);
+		if (cfg.recruiter.name) agManifest.author = cfg.recruiter.name;
+
+		write(path.join(agDir, 'plugin.json'), JSON.stringify(agManifest, null, 2) + '\n', 0o644);
+		write(path.join(agDir, 'README.md'), readme, 0o644);
+		write(path.join(agDir, 'rules', 'AGENTS.md'), buildAntigravityRules(cfg, profileDir), 0o644);
+		for (const [skill, files] of skillsMap) {
+			for (const f of files) write(path.join(agDir, 'skills', skill, f.rel), f.data, f.mode);
+		}
+		built.push(`antigravity-plugin (${path.relative(process.cwd(), agDir)})`);
+	}
+
+	if (targets.includes('skill-zip')) {
+		const skillsOutDir = path.join(outDir, 'skills');
+		for (const [skill, files] of skillsMap) {
+			const entries = files.map((f) => ({ name: `${skill}/${f.rel}`, data: f.data, mode: f.mode }));
+			writeZipFile(path.join(skillsOutDir, `${skill}.skill`), entries);
+		}
+		built.push(`skill-zip (${skillNames.length} archives in ${path.relative(process.cwd(), skillsOutDir)})`);
+	}
+
+	if (!opts.quiet) {
+		console.log(`Built ${skillNames.length} skills for "${cfg.plugin.name}" → ${outDir}`);
+		for (const b of built) console.log(`  ✓ ${b}`);
+	}
+	return { outDir, skillNames, cfg };
+}
+
+function cmdDoctor(configPath) {
+	const { cfg, profileDir, configPath: absPath, manifest } = loadConfig(configPath);
+	const enabled = cfg.skills?.enabled?.length ? cfg.skills.enabled : manifest.skills;
+	console.log(`Config:   ${absPath}`);
+	console.log(`Plugin:   ${cfg.plugin.name} (${cfg.plugin.displayName}) v${cfg.plugin.version}`);
+	console.log(`Company:  ${cfg.company.name} [${cfg.company.type}] · Stakeholder: ${cfg.company.stakeholderTitle}`);
+	console.log(`Recruiter:${cfg.recruiter.name} · Markets: ${cfg.recruiter.markets.join(', ')}`);
+	console.log(`ATS:      ${cfg.ats.type} (${cfg.ats.label})`);
+	console.log(`CRM:      ${cfg.crm.type} (${cfg.crm.label})`);
+	console.log(`Sourcing: ${cfg.sourcing.channels.join(', ')} (default LinkedIn: ${cfg.sourcing.defaultLinkedinSource})`);
+	console.log(`Targets:  ${cfg.output.targets.join(', ')}`);
+	console.log(`Skills (${enabled.length}): ${enabled.join(', ')}`);
+	console.log('Docs:');
+	for (const key of Object.keys(DOC_FILES)) {
+		const info = docSource(cfg, profileDir, key);
+		console.log(`  - ${key}: [${info.source}] ${info.path}`);
+	}
+	if (cfg.crm.type === 'rest-api' && (!cfg.crm.baseUrl || !cfg.crm.tokenFile)) {
+		console.log('WARN: crm.type is "rest-api" but crm.baseUrl or crm.tokenFile is empty.');
+	}
+}
+
+function cmdInit(targetDir, fromName = 'outsourcing-agency') {
+	if (!targetDir) die('usage: rf init <dir> [--from outsourcing-agency|product-company]');
+	const examples = listExamples();
+	if (!examples.includes(fromName)) die(`unknown example "${fromName}". Available: ${examples.join(', ')}`);
+	const dest = path.resolve(targetDir);
+	if (exists(path.join(dest, 'config.json'))) die(`config.json already exists in ${dest}`);
+	const src = path.join(HOME, 'examples', fromName);
+	for (const { full, rel } of walkFiles(src)) {
+		write(path.join(dest, rel), fs.readFileSync(full));
+	}
+	console.log(`Initialized recruiting profile in ${dest} from "${fromName}".`);
+	console.log(`Edit ${path.join(dest, 'config.json')} and docs/, then run:`);
+	console.log(`  node ${path.join(HOME, 'bin', 'rf.mjs')} build ${dest}`);
+}
+
+function cmdList() {
+	const manifest = MANIFEST();
+	console.log(`recruitment-factory v${VERSION}`);
+	console.log(`Skills (${manifest.skills.length}):    ${manifest.skills.join(', ')}`);
+	console.log(`ATS adapters:  ${listAdapters('ats').join(', ')}`);
+	console.log(`CRM adapters:  ${listAdapters('crm').join(', ')}`);
+	console.log(`Sourcing:      ${listAdapters('sourcing').join(', ')}`);
+	console.log(`Examples:      ${listExamples().join(', ')}`);
+	console.log(`Targets:       ${VALID_TARGETS.join(', ')}`);
+}
+
+// ---------- CLI dispatch ----------
+function parseArgs(argv) {
+	const pos = [];
+	const flags = {};
+	for (let i = 0; i < argv.length; i++) {
+		const a = argv[i];
+		if (a.startsWith('--')) {
+			const [k, inline] = a.slice(2).split('=');
+			if (inline !== undefined) flags[k] = inline;
+			else if (argv[i + 1] && !argv[i + 1].startsWith('--')) flags[k] = argv[++i];
+			else flags[k] = true;
+		} else {
+			pos.push(a);
+		}
+	}
+	return { pos, flags };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+	const { pos, flags } = parseArgs(process.argv.slice(2));
+	const cmd = pos[0];
+	if (!cmd || cmd === 'help' || flags.help) {
+		console.log(`recruitment-factory v${VERSION}
+
+Usage:
+  rf build [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>]
+  rf doctor [profile-dir|config.json]
+  rf init <dir> [--from outsourcing-agency|product-company]
+  rf list`);
+		process.exit(0);
+	}
+	if (cmd === 'build') {
+		const targets = flags.target ? String(flags.target).split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+		cmdBuild(pos[1], { targets, out: flags.out });
+	} else if (cmd === 'doctor') {
+		cmdDoctor(pos[1]);
+	} else if (cmd === 'init') {
+		cmdInit(pos[1], flags.from || 'outsourcing-agency');
+	} else if (cmd === 'list') {
+		cmdList();
+	} else {
+		die(`unknown command "${cmd}". Run \`rf help\`.`);
+	}
+}

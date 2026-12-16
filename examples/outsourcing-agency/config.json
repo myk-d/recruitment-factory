@@ -1,0 +1,77 @@
+{
+	"profileName": "outsourcing-agency",
+	"recruiter": {
+		"name": "Olena",
+		"role": "Senior IT Recruiter",
+		"signature": {
+			"en": "Olena",
+			"uk": "Олена"
+		},
+		"markets": ["Ukraine", "Eastern Europe", "LATAM"]
+	},
+	"company": {
+		"name": "Northstar Dev",
+		"type": "outsourcing",
+		"stakeholderTitle": "Resource Manager",
+		"contractType": "B2B (sole proprietor)",
+		"hq": "Warsaw"
+	},
+	"ats": {
+		"type": "peopleforce",
+		"label": "PeopleForce"
+	},
+	"crm": {
+		"type": "rest-api",
+		"label": "Northstar CRM",
+		"baseUrl": "https://crm.example.com/api",
+		"tokenFile": "~/.config/northstar-crm/api-key"
+	},
+	"sourcing": {
+		"channels": ["linkedin-salesnav", "linkedin-free", "github", "google-xray"],
+		"defaultLinkedinSource": "salesnav",
+		"maxPagesPerQuery": 10,
+		"dailyProfileCap": "80-100",
+		"pacingSeconds": "8-10",
+		"allowBrowserJs": false
+	},
+	"languages": {
+		"analysis": "Ukrainian",
+		"stakeholder": "English",
+		"pitch": "English",
+		"screening": "English",
+		"candidate": ["English", "Ukrainian"]
+	},
+	"scoring": {
+		"weights": {
+			"mustHave": 60,
+			"niceToHave": 25,
+			"soft": 15
+		},
+		"thresholds": {
+			"strong": 80,
+			"call": 60
+		},
+		"knockoutsOnlyReject": true
+	},
+	"docs": {
+		"company": "docs/company.md",
+		"recruiter": "docs/recruiter.md",
+		"communicationStyle": "docs/communication-style.md",
+		"techGlossary": "docs/tech-glossary.md"
+	},
+	"plugin": {
+		"name": "northstar-recruiting",
+		"displayName": "Northstar Recruiting",
+		"version": "0.1.0",
+		"description": "End-to-end IT recruiting and sourcing toolkit for Northstar Dev: role analysis, ICP, boolean strategy, LinkedIn/GitHub sourcing, screening cards, and rejections.",
+		"suggestedPrompts": [
+			"Analyze this JD and build the role package + LinkedIn pitch",
+			"Build an ICP matrix and sourcing strategy for this role",
+			"Screen this candidate's CV and LinkedIn against the role ICP"
+		]
+	},
+	"output": {
+		"dir": "dist/outsourcing-agency",
+		"targets": ["claude-plugin", "antigravity-plugin", "skill-zip"]
+	}
+}
