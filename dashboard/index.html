@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruitment Factory — Roles Dashboard</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1f2328;--mut:#6b7280;--line:#e5e7eb;--card:#fff;--m:#15803d;--mbg:#dcfce7;--b:#b45309;--bbg:#fef3c7;--n:#6b7280;--nbg:#f1f5f9;--acc:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e8eb;--mut:#9aa3ad;--line:#2d3238;--card:#1e2125;--m:#86efac;--mbg:#14391f;--b:#fcd34d;--bbg:#3b2f0e;--n:#aab4c0;--nbg:#262b31;--acc:#7aa7ff}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:20px 24px 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:20px}.sub{color:var(--mut);font-size:13px}
+.refresh{margin-left:auto;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+.stats{display:flex;gap:10px;flex-wrap:wrap;padding:8px 24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--mut);font-size:12px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:10px 24px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.rcard:hover,.rcard.on{border-color:var(--acc)}
+.rcard h2{margin:0 0 4px;font-size:15px}
+.rmeta{font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rnums{display:flex;gap:8px;font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px 8px;align-items:center}
+input,select,textarea{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+input[type="search"]{min-width:240px}
+.chips button{font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer}
+.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cnt{color:var(--mut);margin-left:auto}
+.wrap{padding:0 24px 40px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--nbg)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.MATCH{background:var(--mbg);color:var(--m)}.BORDERLINE{background:var(--bbg);color:var(--b)}.NA{background:var(--nbg);color:var(--n)}
+.st{display:inline-block;margin:1px 3px 1px 0;padding:0 6px;border-radius:4px;background:var(--nbg);font-size:12px}
+.hl{color:var(--mut);font-size:12px}
+tr.det td{background:var(--nbg);white-space:pre-wrap}
+.edit{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.edit textarea{width:100%;min-height:54px;margin-top:6px}
+.btn{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.star{cursor:pointer;font-size:16px;user-select:none}
+a{color:var(--acc)}
+.empty{padding:32px 24px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Recruitment Factory</h1>
+  <span class="sub" id="root"></span>
+  <button class="refresh" id="refresh">Refresh</button>
+</header>
+<div class="stats" id="stats"></div>
+<div class="roles" id="roles"></div>
+<div id="detail" style="display:none">
+  <div class="bar">
+    <strong id="rtitle"></strong>
+    <div class="chips" id="chips"></div>
+    <input type="search" id="q" placeholder="Search: name, stack, location, notes...">
+    <select id="sort"><option value="found">Newest first</option><option value="name">By name</option><option value="cls">By class</option></select>
+    <label><input type="checkbox" id="fav"> favorites</label>
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <div class="wrap"><table>
+    <thead><tr><th>★</th><th>Candidate</th><th>Class</th><th>Location</th><th>Stack</th><th>Found</th><th>Status</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</div>
+<div class="empty" id="empty" style="display:none">No role artifacts found yet. Run <code>rf-helper.mjs artifact &lt;dir&gt;</code> or a sourcing skill to create one.</div>
+<script>
+const LBL={MATCH:'MATCH',BORDERLINE:'BORDERLINE','—':'Unrated'};
+const STATUSES=['','contacted','replied','hr-call','tech','offer','hold','rejected'];
+let STATE=null,ACTIVE=null,CLS='all';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(){
+  const res=await fetch('/api/state');
+  STATE=await res.json();
+  $('root').textContent=STATE.rootDir;
+  const s=STATE.summary;
+  $('stats').innerHTML=[['Roles',s.roles],['Candidates',s.total],['MATCH',s.match],['BORDERLINE',s.borderline],['Found today',s.foundToday],['Last 7d',s.found7d]].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  if(!STATE.roles.length){$('empty').style.display='block';$('detail').style.display='none';$('roles').innerHTML='';return}
+  $('empty').style.display='none';
+  if(!ACTIVE||!STATE.roles.some(r=>r.slug===ACTIVE)) ACTIVE=STATE.roles[0].slug;
+  renderRoles();
+  renderTable();
+}
+
+function renderRoles(){
+  $('roles').innerHTML=STATE.roles.map(r=>`<div class="rcard ${r.slug===ACTIVE?'on':''}" data-slug="${esc(r.slug)}">
+    <h2>${esc(r.title)}</h2>
+    <div class="rmeta"><span>${esc(r.status)}</span>${r.ats?`<span>· ${esc(r.ats)}</span>`:''}${r.lastFound?`<span>· ${esc(r.lastFound)}</span>`:''}</div>
+    <div class="rnums"><span class="tag NA">${r.counts.total} total</span><span class="tag MATCH">${r.counts.match} MATCH</span><span class="tag BORDERLINE">${r.counts.borderline} BORD</span></div>
+  </div>`).join('');
+}
+
+function renderTable(){
+  const role=STATE.roles.find(r=>r.slug===ACTIVE);
+  if(!role){$('detail').style.display='none';return}
+  $('detail').style.display='block';
+  $('rtitle').textContent=role.title;
+  $('chips').innerHTML=[['all','All'],['MATCH','MATCH'],['BORDERLINE','BORDERLINE'],['—','Unrated']].map(([k,l])=>`<button data-k="${k}" class="${k===CLS?'on':''}">${l}</button>`).join('');
+  const q=$('q').value.toLowerCase(),sort=$('sort').value,fav=$('fav').checked;
+  const ord={MATCH:0,BORDERLINE:1,'—':2};
+  let rows=role.candidates.filter(x=>(CLS==='all'||x.cls===CLS)&&(!fav||x.fav)&&(!q||(x.name+' '+x.headline+' '+x.loc+' '+(x.stack||[]).join(' ')+' '+(x.notes||'')).toLowerCase().includes(q)));
+  rows.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='cls'?((ord[a.cls]??2)-(ord[b.cls]??2))||(b.found||'').localeCompare(a.found||''):(b.found||'').localeCompare(a.found||''));
+  $('cnt').textContent=`${rows.length} of ${role.candidates.length}`;
+  $('tb').innerHTML=rows.map(x=>{
+    const k=x.cls==='—'?'NA':x.cls;
+    return `<tr class="row" data-id="${esc(x.id)}">
+      <td class="star" data-fav="${esc(x.id)}">${x.fav?'★':'☆'}</td>
+      <td><b>${esc(x.name)}</b><div class="hl">${esc(x.headline)}</div></td>
+      <td><span class="tag ${k}">${LBL[x.cls]||esc(x.cls)}</span></td>
+      <td>${esc(x.loc)}</td>
+      <td>${(x.stack||[]).map(t=>`<span class="st">${esc(t)}</span>`).join('')}</td>
+      <td>${esc(x.found)}</td>
+      <td>${esc(x.status)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function saveCandidate(id,patch){
+  await fetch('/api/candidate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:ACTIVE,id,...patch})});
+  await load();
+}
+
+$('roles').addEventListener('click',e=>{const c=e.target.closest('.rcard');if(!c)return;ACTIVE=c.dataset.slug;CLS='all';renderRoles();renderTable()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CLS=b.dataset.k;renderTable()});
+['q','sort','fav'].forEach(i=>$(i).addEventListener('input',renderTable));
+$('refresh').addEventListener('click',load);
+
+$('tb').addEventListener('click',async e=>{
+  const star=e.target.closest('[data-fav]');
+  if(star){e.stopPropagation();const role=STATE.roles.find(r=>r.slug===ACTIVE);const c=role.candidates.find(x=>x.id===star.dataset.fav);await saveCandidate(c.id,{fav:!c.fav});return}
+  if(e.target.closest('a,button,select,textarea'))return;
+  const tr=e.target.closest('tr.row');if(!tr)return;
+  const next=tr.nextElementSibling;
+  if(next&&next.classList.contains('det')){next.remove();return}
+  const role=STATE.roles.find(r=>r.slug===ACTIVE);
+  const x=role.candidates.find(c=>c.id===tr.dataset.id);
+  const d=document.createElement('tr');d.className='det';
+  const opts=STATUSES.map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${s||'— status —'}</option>`).join('');
+  d.innerHTML=`<td colspan="7">${esc(x.notes||'No notes')}\n<a href="${esc(x.url)}" target="_blank" rel="noopener">Open profile</a>
+    <div class="edit">
+      <select class="st-sel">${opts}</select>
+      <button class="btn save-btn">Save</button>
+      <textarea class="rec-in" placeholder="Recruiter notes...">${esc(x.rec||'')}</textarea>
+    </div></td>`;
+  d.querySelector('.save-btn').addEventListener('click',()=>saveCandidate(x.id,{status:d.querySelector('.st-sel').value,rec:d.querySelector('.rec-in').value}));
+  tr.after(d);
+});
+
+load();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { cmdBuild, listExamples } from '../bin/rf.mjs';
+import { startDashboard } from '../bin/dashboard.mjs';
 
 const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BIN = path.join(HOME, 'bin', 'rf.mjs');
@@ -163,6 +164,30 @@ try {
 	assert.equal(lines[1].found, '2026-12-16', 'new candidate must get current found date');
 	assert.equal(lines[1].url, 'https://www.linkedin.com/in/taras-demo/', 'locale suffix must be stripped');
 	console.log('ok rf-helper — pitch-check, dedupe, tenure (incl. same-employer merge), artifact');
+
+	// 2c. Verify local dashboard server (/api/state + POST /api/candidate preserves found date)
+	const { server, port } = await startDashboard({ rootDir: tmpBase, port: 0, quiet: true });
+	try {
+		const stateRes = await fetch(`http://127.0.0.1:${port}/api/state`);
+		assert.equal(stateRes.status, 200);
+		const state = await stateRes.json();
+		assert.equal(state.summary.roles, 1);
+		assert.equal(state.summary.total, 2);
+		const updRes = await fetch(`http://127.0.0.1:${port}/api/candidate`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ slug: 'role-artifact', id: 'ada-example', status: 'hr-call', fav: true, rec: 'Strong AWS depth' }),
+		});
+		assert.equal(updRes.status, 200);
+		const upd = await updRes.json();
+		assert.equal(upd.ok, true);
+		assert.equal(upd.candidate.status, 'hr-call');
+		assert.equal(upd.candidate.fav, true);
+		assert.equal(upd.candidate.found, '2026-12-10', 'dashboard update must preserve original found date');
+		console.log('ok dashboard — /api/state & /api/candidate verified');
+	} finally {
+		await new Promise((r) => server.close(r));
+	}
 
 	// 3. Verify CLI commands: list, doctor, init
 	const listOut = execFileSync(process.execPath, [BIN, 'list'], { encoding: 'utf8' });

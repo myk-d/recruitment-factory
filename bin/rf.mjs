@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeZipFile } from './zip.mjs';
+import { startDashboard, DEFAULT_PORT } from './dashboard.mjs';
 
 const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = JSON.parse(fs.readFileSync(path.join(HOME, 'package.json'), 'utf8')).version;
@@ -539,6 +540,7 @@ if (isMain) {
 Usage:
   rf build [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>]
   rf build-marketplace
+  rf dashboard [roles-dir] [--port ${DEFAULT_PORT}]
   rf doctor [profile-dir|config.json]
   rf init <dir> [--from outsourcing-agency|product-company]
   rf list`);
@@ -549,6 +551,8 @@ Usage:
 		cmdBuild(pos[1], { targets, out: flags.out });
 	} else if (cmd === 'build-marketplace') {
 		cmdBuildMarketplace();
+	} else if (cmd === 'dashboard') {
+		startDashboard({ rootDir: pos[1] || process.cwd(), port: flags.port ? Number(flags.port) : DEFAULT_PORT });
 	} else if (cmd === 'doctor') {
 		cmdDoctor(pos[1]);
 	} else if (cmd === 'init') {

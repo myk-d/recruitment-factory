@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-16
+
+- **Local Roles Dashboard (`rf dashboard [roles-dir] [--port 4337]`):**
+  - Zero-dependency local HTTP server (`127.0.0.1` only) scanning role artifact directories (`candidates.jsonl` + optional `role.md`).
+  - Light/dark multi-role UI (`dashboard/index.html`) with top KPIs (roles, candidates, MATCH, BORDERLINE, found today, last 7d), role cards, search/filter/sort by `found` date, and inline updates for recruiter-owned fields (`status`, `fav`, `rec`) without ever modifying original `found` dates.
+
 ## 0.5.0 — 2026-12-16
 
 - **Mandatory interactive role artifact for every sourcing run (`index.html` + `candidates.jsonl`):**

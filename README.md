@@ -61,6 +61,9 @@ node bin/rf.mjs build ./my-profile
 # Or build a specific target only
 node bin/rf.mjs build ./my-profile --target claude-plugin
 
+# Launch the local roles dashboard (http://127.0.0.1:4337)
+node bin/rf.mjs dashboard ./my-roles-folder
+
 # Rebuild the checked-in universal Marketplace plugins after editing core/
 npm run build:marketplace
 ```
