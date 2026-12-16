@@ -10,7 +10,7 @@ Obey `references/browser-safety.md` and `references/privacy.md` in full. Never c
 
 ## Default Source & Storage
 - **Default search:** **{{sourcing.defaultLinkedinLabel}}** (`--source {{sourcing.defaultLinkedinSource}}`). Read ONLY the matching channel guide (`references/sourcing-linkedin-{{#sourcing.defaultIsSalesNav}}salesnav{{/sourcing.defaultIsSalesNav}}{{^sourcing.defaultIsSalesNav}}free{{/sourcing.defaultIsSalesNav}}.md` — or the other if `--source` overrides).
-- **Storage:** Follow `references/crm.md` ({{crm.label}}). Always verify on and store standard `https://www.linkedin.com/in/<slug>/` URLs only.
+- **Storage:** Follow `references/crm.md` ({{crm.label}}). Always verify on and store canonical `https://www.linkedin.com/in/<slug>/` URLs only (strip query strings and trailing locale segments like `/uk/` or `/en/`).
 
 ## Parameters (ask if required ones are missing/ambiguous — never invent)
 - **Required:** `--roleName`, `--location` (exact scope, never widen), `--booleanSearch` (paste character-for-character; never edit or "improve").
@@ -29,7 +29,7 @@ Obey `references/browser-safety.md` and `references/privacy.md` in full. Never c
    - **Location:** matches `--location`.
    - **Tech/Stack:** check `/details/skills/`, `/details/experience/` descriptions & tagged skills, About, posts (re-scroll once if lazy-loaded). Record role + dates evidence.
    - **YoE (`--experienceNote`):** compute from dates — report both **first-use-to-today span** and **sum of roles naming the tech**. Both pass → **full match**; only first-use span passes → **borderline** (flag exact numbers); neither → **fail**.
-   - **Seniority & Certs:** verify titles/dates; reject headline-only claimers, empty profiles, and non-hands-on executives unless requested. **ISTQB applies ONLY to QA roles** when requested; certs require formal issuer/date/ID (`/details/certifications/`).
+   - **Seniority & Certs:** verify titles/dates; reject headline-only claimers, empty profiles, and non-hands-on executives unless requested. Note unlinked/generic-icon employers in screening notes when relevant. **ISTQB applies ONLY to QA roles** when requested; certs require formal issuer/date/ID (`/details/certifications/`).
 5. **Save & Read-Back (`references/crm.md`):** Save `full` + `borderline` candidates without touching recruiter-owned fields (`connection`, `status`, `favorite`, `recruiterNotes`). Read back a sample and confirm counts add up.
 
 ## Final Summary

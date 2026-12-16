@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2 — 2026-12-16
+
+- **Live-tested LinkedIn UI improvements** (`adapters/sourcing/linkedin-free.md` & `linkedin-candidate-sourcing`):
+  - Added handling for non-English/localized LinkedIn UI labels and filter pill click targets.
+  - Explicit canonical URL normalization stripping trailing 2-letter locale suffixes (`/in/<slug>/uk/` → `/in/<slug>/`).
+  - Documented pagination-range reporting when regular LinkedIn People search omits `"About X results"`.
+  - Documented incremental mid-page scrolling (around `Activity`) to reliably trigger lazy-loaded `Experience` sections without JS.
+  - Added recruiter caveat note for unlinked/generic-icon employer entries during verification.
+
 ## 0.4.1 — 2026-12-16
 
 - **End-to-end dry-run polish:**
