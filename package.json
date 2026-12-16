@@ -1,6 +1,6 @@
 {
 	"name": "recruitment-factory",
-	"version": "0.9.0",
+	"version": "0.9.1",
 	"private": true,
 	"description": "A recruiting & sourcing plugin factory for AI agents: generate Claude Cowork/Code plugins, Antigravity plugins, and .skill bundles from one profile config.",
 	"type": "module",

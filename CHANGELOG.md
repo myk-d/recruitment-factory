@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 — 2026-12-16
+
+- **Self-backing-up `.plugin` archives:** Browser Plugin Builder embeds non-secret `recruiterf-profile.json` inside every generated `.plugin` and Antigravity `.zip`. If `localStorage` is ever cleared or the recruiter switches laptops, clicking **Import `.plugin` or JSON** and picking their previous `.plugin` restores the entire form automatically and offers a 1-click update.
+
 ## 0.9.0 — 2026-12-16
 
 - **Zero-terminal Browser Plugin Builder (GitHub Pages):**
