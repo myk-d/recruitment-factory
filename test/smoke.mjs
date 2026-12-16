@@ -38,7 +38,7 @@ try {
 		const exampleDir = path.join(HOME, 'examples', example);
 		const outDir = path.join(tmpBase, example);
 		const { skillNames, cfg } = cmdBuild(exampleDir, { out: outDir, quiet: true });
-		assert.equal(skillNames.length, 8, `${example}: expected 8 skills`);
+		assert.equal(skillNames.length, 10, `${example}: expected 10 skills`);
 
 		// Check no unresolved template placeholders in generated text files
 		for (const file of walk(outDir)) {
@@ -91,6 +91,8 @@ try {
 	);
 	const prodRejection = fs.readFileSync(path.join(tmpBase, 'product-company', 'claude-plugin', 'skills', 'candidate-rejection', 'SKILL.md'), 'utf8');
 	assert.ok(!prodRejection.includes('Ukrainian Mirror'), 'English-only profile must omit Ukrainian Mirror');
+	const prodFollowup = fs.readFileSync(path.join(tmpBase, 'product-company', 'claude-plugin', 'skills', 'interview-followup', 'SKILL.md'), 'utf8');
+	assert.ok(!prodFollowup.includes('Ukrainian:'), 'English-only profile must omit Ukrainian followup line');
 	console.log('ok conditional bundling — linkedin-free & language gating verified');
 
 	// 2b. Verify deterministic helper script (pitch-check, dedupe, tenure)

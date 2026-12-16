@@ -6,7 +6,9 @@
 		"linkedin-candidate-sourcing",
 		"linkedin-multisourcing",
 		"github-candidate-sourcing",
+		"candidate-outreach",
 		"sourcer-screening-card",
+		"interview-followup",
 		"candidate-rejection"
 	],
 	"files": {
@@ -54,6 +56,12 @@
 			"sourcing:github",
 			"doc:communicationStyle"
 		],
+		"candidate-outreach": [
+			"shared:role-protocol",
+			"shared:privacy",
+			"doc:communicationStyle",
+			"script:rf-helper"
+		],
 		"sourcer-screening-card": [
 			"shared:role-protocol",
 			"shared:privacy",
@@ -62,6 +70,13 @@
 			"doc:techGlossary",
 			"doc:communicationStyle",
 			"script:rf-helper"
+		],
+		"interview-followup": [
+			"shared:role-protocol",
+			"shared:privacy",
+			"ats:current",
+			"doc:company",
+			"doc:communicationStyle"
 		],
 		"candidate-rejection": [
 			"shared:privacy",

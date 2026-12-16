@@ -8,7 +8,7 @@ Zero npm dependencies. Node.js ≥ 18. MIT licensed.
 
 From one profile directory (`config.json` + optional `docs/*.md`), `rf build` produces:
 
-1. **`claude-plugin`** — folder with `.claude-plugin/plugin.json` + all 8 skills + a ready `<plugin-name>.plugin` ZIP bundle for Claude Cowork / Claude Code.
+1. **`claude-plugin`** — folder with `.claude-plugin/plugin.json` + all 10 skills + a ready `<plugin-name>.plugin` ZIP bundle for Claude Cowork / Claude Code.
 2. **`antigravity-plugin`** — folder with `plugin.json`, `rules/AGENTS.md` (always-on safety, role protocol, and communication style), and `skills/`, ready to install into `~/.gemini/config/plugins/<name>/`.
 3. **`skill-zip`** — individual self-contained `.skill` ZIP archives (`dist/<profile>/skills/*.skill`) with embedded `references/`, `scripts/`, and `assets/`.
 
@@ -22,8 +22,10 @@ From one profile directory (`config.json` + optional `docs/*.md`), `rf build` pr
 | 4a. LinkedIn | `linkedin-candidate-sourcing` | Single-role sourcing & `/in/` profile verification (works with **regular LinkedIn** or **Sales Navigator**), strict no-JS safety & pacing, saves to configured CRM |
 | 4b. Multi-role | `linkedin-multisourcing` | Coordinator running one isolated agent per role with shared-account pacing and quality review |
 | 4c. GitHub | `github-candidate-sourcing` | GitHub REST API search by stack, location, and recent activity → verified shortlist (public profile data only) |
-| 5. Screening | `sourcer-screening-card` | 3 modes: pre-call scoring card (CV + LinkedIn + answers vs. ICP), post-call update & fact-check + stakeholder summary, and multi-candidate comparison |
-| 6. Rejections | `candidate-rejection` | Stage-aware, tactful candidate rejection & status-update messages in the recruiter's voice |
+| 5. Outreach | `candidate-outreach` | Personalized 1-to-1 first outreach (LinkedIn note/InMail/email) + 1–2 respectful follow-ups |
+| 6. Screening | `sourcer-screening-card` | 3 modes: pre-call scoring card (CV + LinkedIn + answers vs. ICP), post-call update & fact-check + stakeholder summary, and multi-candidate comparison |
+| 7. Follow-up | `interview-followup` | Post-HR/tech follow-ups, feedback-delay updates, stakeholder nudges, and offer-stage summaries |
+| 8. Rejections | `candidate-rejection` | Stage-aware, tactful candidate rejection & status-update messages in the recruiter's voice |
 
 ## Adapters
 

@@ -27,4 +27,4 @@ Reuse stack/location from Role Analysis or ICP (`references/role-protocol.md`). 
 ## Output
 Table: `| Name / login | Profile link | Location | Main stack | Last active | Fit | Short note (1–2 plain sentences) |`
 
-Follow with: exact search queries used, pool gaps, and offered next steps (widen search, save to {{crm.label}}, or draft warm 1-to-1 outreach).
+Follow with: exact search queries used, pool gaps, and offered next steps (widen search, save to {{crm.label}}, or hand off to `candidate-outreach` for warm 1-to-1 messages).

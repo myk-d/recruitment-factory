@@ -1,6 +1,6 @@
 # Role Dossier Protocol
 
-Pipeline: **Intake & Pitch → ICP Matrix → Sourcing Strategy → Sourcing → Screening → Decision/Rejection**.
+Pipeline: **Intake & Pitch → ICP Matrix → Sourcing Strategy → Sourcing → Outreach → Screening → Interviews & Follow-Up → Offer / Rejection**.
 
 - **Reuse before asking:** Check conversation/workspace for an existing Role Analysis, Candidate Portrait, or ICP Matrix. Carry forward confirmed stack, baselines, knockouts, and budget; flag any JD vs. prior-analysis mismatch.
 - **Resolved vs. Open:** Track confirmed facts separately from open items; never ask twice about settled points.

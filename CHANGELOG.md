@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-16
+
+- **Two new skills completing the hiring lifecycle (10 skills total):**
+  - `candidate-outreach` — personalized 1-to-1 first outreach (LinkedIn connection note ≤300 chars via `rf-helper.mjs pitch-check`, InMail, email) + up to 2 respectful follow-ups.
+  - `interview-followup` — post-HR/tech interview follow-ups, proactive feedback-delay updates, internal stakeholder nudges, and offer-stage summaries (with conditional Ukrainian mirror).
+- **End-to-end handoff polish:** Updated `role-protocol.md` and `github-candidate-sourcing` handoff to `candidate-outreach`.
+
 ## 0.2.0 — 2026-12-16
 
 - **Token optimization across all 8 skills:** Split `safety.md` into `privacy.md` (all skills) and `browser-safety.md` (LinkedIn skills only); tightened every `SKILL.md` to <1,000 tokens with progressive disclosure; compact always-on `rules/AGENTS.md` for Antigravity plugins.
