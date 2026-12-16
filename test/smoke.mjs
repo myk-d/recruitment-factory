@@ -4,11 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { cmdBuild, listExamples } from '../bin/rf.mjs';
+import { cmdBuild, cmdUpdate, listExamples } from '../bin/recruiterf.mjs';
 import { startDashboard } from '../bin/dashboard.mjs';
 
 const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(HOME, 'bin', 'rf.mjs');
+const BIN = path.join(HOME, 'bin', 'recruiterf.mjs');
 const ALLOWED_AG_FIELDS = new Set(['name', 'displayName', 'version', 'description', 'logo', 'suggestedPrompts', 'author', 'homepage', 'repository', 'disabled']);
 
 function walk(dir) {
@@ -231,7 +231,11 @@ try {
 	const initDir = path.join(tmpBase, 'inited-profile');
 	execFileSync(process.execPath, [BIN, 'init', initDir, '--from', 'product-company'], { encoding: 'utf8' });
 	assert.ok(fs.existsSync(path.join(initDir, 'config.json')));
-	console.log('ok cli — list, doctor, init');
+	const agSyncDir = path.join(tmpBase, 'ag-installed');
+	const updPlugin = cmdUpdate(initDir, { out: path.join(tmpBase, 'upd-out'), install: true, agInstallDir: agSyncDir, quiet: true });
+	assert.equal(updPlugin.syncedAntigravity, true);
+	assert.ok(fs.existsSync(path.join(agSyncDir, 'plugin.json')));
+	console.log('ok cli — list, doctor, init, update (+ Antigravity sync)');
 
 	// 3b. Verify checked-in Marketplace catalog & plugins
 	const mpCatalog = JSON.parse(fs.readFileSync(path.join(HOME, '.claude-plugin', 'marketplace.json'), 'utf8'));

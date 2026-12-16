@@ -11,11 +11,11 @@ You don't need Node.js or a build step to use the default universal plugin:
 - **Claude Code / Cowork Marketplace:** Add `myk-d/recruitment-factory` as a plugin marketplace (reads [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)) and install **`recruitment-factory`**.
 - **Antigravity:** Copy [`plugins/antigravity-recruitment-factory/`](plugins/antigravity-recruitment-factory/) into `~/.gemini/config/plugins/recruitment-factory/`.
 
-Want a **company-specific plugin** pre-baked with your own ATS, CRM API, benefits, tone of voice, and regional baselines? Use the factory CLI below.
+Want a **company-specific plugin** pre-baked with your own ATS, CRM API, benefits, tone of voice, and regional baselines? Use the `recruiterf` CLI below.
 
-## Custom Company Builds (`rf build`)
+## Custom Company Builds (`recruiterf update`)
 
-From one profile directory (`config.json` + optional `docs/*.md`), `rf build` produces:
+From one profile directory (`config.json` + optional `docs/*.md`), `recruiterf update` (or `recruiterf build`) produces:
 
 1. **`claude-plugin`** — folder with `.claude-plugin/plugin.json` + all 10 skills + a ready `<plugin-name>.plugin` ZIP bundle for Claude Cowork / Claude Code.
 2. **`antigravity-plugin`** — folder with `plugin.json`, `rules/AGENTS.md` (always-on safety, role protocol, and communication style), and `skills/`, ready to install into `~/.gemini/config/plugins/<name>/`.
@@ -45,27 +45,29 @@ From one profile directory (`config.json` + optional `docs/*.md`), `rf build` pr
 ## Quick Start
 
 ```bash
-# List available skills, adapters, examples, and targets
-node bin/rf.mjs list
+# Install the `recruiterf` command globally (once per machine)
+npm link
 
-# Create your own profile from an example
-node bin/rf.mjs init ./my-profile --from outsourcing-agency
+# List available skills, adapters, examples, and targets
+recruiterf list
+
+# Open the visual Profile & .plugin Builder in your browser (writes .rf/config.json)
+recruiterf setup
+
+# Or initialize a profile from an example
+recruiterf init ./my-profile --from outsourcing-agency
 # or: --from product-company
 
 # Inspect what will be generated (including per-skill token budgets)
-node bin/rf.mjs doctor ./my-profile
+recruiterf doctor ./my-profile
 
-# Build all targets (claude-plugin + .plugin, antigravity-plugin, and .skill zips)
-node bin/rf.mjs build ./my-profile
-
-# Or build a specific target only
-node bin/rf.mjs build ./my-profile --target claude-plugin
+# Update / regenerate all targets (and auto-sync installed Antigravity plugin)
+recruiterf update ./my-profile
+# First time installing into ~/.gemini/config/plugins/<name>/:
+recruiterf update ./my-profile --install
 
 # Launch the local roles dashboard (auto-opens Profile & .plugin Builder if .rf/config.json is missing)
-node bin/rf.mjs dashboard ./my-roles-folder --open
-
-# Or open the visual Profile & .plugin Builder form directly
-node bin/rf.mjs setup
+recruiterf dashboard ./my-roles-folder --open
 
 # Rebuild the checked-in universal Marketplace plugins after editing core/
 npm run build:marketplace

@@ -1,19 +1,19 @@
 {
 	"name": "recruitment-factory",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"private": true,
 	"description": "A recruiting & sourcing plugin factory for AI agents: generate Claude Cowork/Code plugins, Antigravity plugins, and .skill bundles from one profile config.",
 	"type": "module",
 	"bin": {
-		"rf": "bin/rf.mjs",
-		"recruitment-factory": "bin/rf.mjs"
+		"recruiterf": "bin/recruiterf.mjs",
+		"recruitment-factory": "bin/recruiterf.mjs"
 	},
 	"engines": {
 		"node": ">=18"
 	},
 	"license": "MIT",
 	"scripts": {
-		"build:marketplace": "node bin/rf.mjs build-marketplace",
+		"build:marketplace": "node bin/recruiterf.mjs build-marketplace",
 		"test": "node test/smoke.mjs"
 	}
 }

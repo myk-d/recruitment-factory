@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// rf (recruitment-factory) — generates recruiting & sourcing plugins (Claude Cowork/Code, Antigravity)
+// recruiterf (recruitment-factory) — generates & updates recruiting plugins (Claude Cowork/Code, Antigravity)
 // and standalone .skill bundles from one profile config.json.
 // No dependencies. Node >= 18. Works on Linux, macOS and Windows.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +50,7 @@ const write = (f, data, mode) => {
 	if (mode) fs.chmodSync(f, mode);
 };
 const die = (msg) => {
-	console.error(`rf: ${msg}`);
+	console.error(`recruiterf: ${msg}`);
 	process.exit(1);
 };
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -115,10 +116,14 @@ export function render(tpl, ctx, root = ctx, depth = 0) {
 export function resolveConfigPath(input) {
 	const p = input ? path.resolve(input) : process.cwd();
 	if (exists(p) && fs.statSync(p).isFile()) return p;
-	for (const candidate of [path.join(p, 'config.json'), path.join(p, '.rf', 'config.json')]) {
+	const candidates = [path.join(p, 'config.json'), path.join(p, '.rf', 'config.json')];
+	if (!input) {
+		candidates.push(path.join(HOME, '.rf', 'config.json'), path.join(os.homedir(), '.rf', 'config.json'));
+	}
+	for (const candidate of candidates) {
 		if (exists(candidate)) return candidate;
 	}
-	die(`no config.json found in ${p}. Pass a profile directory/file or run \`rf init <dir>\`.`);
+	die(`no config.json found in ${p}. Run \`recruiterf setup\` or \`recruiterf init <dir>\`.`);
 }
 
 export function loadConfig(configPath) {
@@ -382,6 +387,27 @@ export function cmdBuild(configPath, opts = {}) {
 	return { outDir, skillNames, cfg };
 }
 
+function copyDirSync(src, dest) {
+	fs.rmSync(dest, { recursive: true, force: true });
+	for (const { full, rel } of walkFiles(src)) {
+		const mode = rel.endsWith('.sh') || rel.endsWith('.mjs') ? 0o755 : 0o644;
+		write(path.join(dest, rel), fs.readFileSync(full), mode);
+	}
+}
+
+export function cmdUpdate(configPath, opts = {}) {
+	const res = cmdBuild(configPath, opts);
+	const agSrc = path.join(res.outDir, 'antigravity-plugin');
+	const agInstallDir = opts.agInstallDir || path.join(os.homedir(), '.gemini', 'config', 'plugins', res.cfg.plugin.name);
+	let syncedAntigravity = false;
+	if (exists(agSrc) && (opts.install || exists(agInstallDir))) {
+		copyDirSync(agSrc, agInstallDir);
+		syncedAntigravity = true;
+		if (!opts.quiet) console.log(`  ✓ synced Antigravity plugin → ${agInstallDir}`);
+	}
+	return { ...res, syncedAntigravity, agInstallDir };
+}
+
 function cmdDoctor(configPath) {
 	const { cfg, profileDir, configPath: absPath, manifest } = loadConfig(configPath);
 	const skillsMap = renderSkills(cfg, profileDir, manifest);
@@ -417,7 +443,7 @@ function cmdDoctor(configPath) {
 }
 
 function cmdInit(targetDir, fromName = 'outsourcing-agency') {
-	if (!targetDir) die('usage: rf init <dir> [--from outsourcing-agency|product-company]');
+	if (!targetDir) die('usage: recruiterf init <dir> [--from outsourcing-agency|product-company]');
 	const examples = listExamples();
 	if (!examples.includes(fromName)) die(`unknown example "${fromName}". Available: ${examples.join(', ')}`);
 	const dest = path.resolve(targetDir);
@@ -428,7 +454,7 @@ function cmdInit(targetDir, fromName = 'outsourcing-agency') {
 	}
 	console.log(`Initialized recruiting profile in ${dest} from "${fromName}".`);
 	console.log(`Edit ${path.join(dest, 'config.json')} and docs/, then run:`);
-	console.log(`  node ${path.join(HOME, 'bin', 'rf.mjs')} build ${dest}`);
+	console.log(`  recruiterf update ${dest}`);
 }
 
 function cmdBuildMarketplace() {
@@ -545,16 +571,20 @@ if (isMain) {
 		console.log(`recruitment-factory v${VERSION}
 
 Usage:
-  rf build [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>]
-  rf build-marketplace
-  rf dashboard [roles-dir] [--port ${DEFAULT_PORT}] [--open]
-  rf setup [roles-dir] [--port ${DEFAULT_PORT}] [--open]
-  rf doctor [profile-dir|config.json]
-  rf init <dir> [--from outsourcing-agency|product-company]
-  rf list`);
+  recruiterf update [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>] [--install]
+  recruiterf build [profile-dir|config.json] [--target ...] [--out <dir>]
+  recruiterf build-marketplace
+  recruiterf dashboard [roles-dir] [--port ${DEFAULT_PORT}] [--open]
+  recruiterf setup [roles-dir] [--port ${DEFAULT_PORT}] [--open]
+  recruiterf doctor [profile-dir|config.json]
+  recruiterf init <dir> [--from outsourcing-agency|product-company]
+  recruiterf list`);
 		process.exit(0);
 	}
-	if (cmd === 'build') {
+	if (cmd === 'update') {
+		const targets = flags.target ? String(flags.target).split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+		cmdUpdate(pos[1], { targets, out: flags.out, install: !!flags.install });
+	} else if (cmd === 'build') {
 		const targets = flags.target ? String(flags.target).split(',').map((s) => s.trim()).filter(Boolean) : undefined;
 		cmdBuild(pos[1], { targets, out: flags.out });
 	} else if (cmd === 'build-marketplace') {
@@ -571,6 +601,6 @@ Usage:
 	} else if (cmd === 'list') {
 		cmdList();
 	} else {
-		die(`unknown command "${cmd}". Run \`rf help\`.`);
+		die(`unknown command "${cmd}". Run \`recruiterf help\`.`);
 	}
 }

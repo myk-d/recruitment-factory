@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmdBuild, listAdapters } from './rf.mjs';
+import { cmdBuild, listAdapters } from './recruiterf.mjs';
 
 const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HTML_PATH = path.join(HOME, 'dashboard', 'index.html');
@@ -331,7 +331,7 @@ export function startDashboard({ rootDir, profileDir, port = DEFAULT_PORT, quiet
 		server.listen(port, '127.0.0.1', () => {
 			const actualPort = server.address().port;
 			if (!quiet) {
-				console.log(`rf dashboard → http://127.0.0.1:${actualPort}  (scanning ${absRoot}; Ctrl+C to stop)`);
+				console.log(`recruiterf dashboard → http://127.0.0.1:${actualPort}  (scanning ${absRoot}; Ctrl+C to stop)`);
 			}
 			resolve({ server, port: actualPort });
 		});

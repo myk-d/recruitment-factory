@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 — 2026-12-16
+
+- **Renamed CLI command from `rf` to `recruiterf` (`bin/recruiterf.mjs`):** Avoids any visual confusion with `rm -rf`; install globally with `npm link` to run `recruiterf` from any directory.
+- **Added `recruiterf update [profile-dir] [--install]`:** Regenerates all configured targets from `.rf/config.json` (or `~/.rf/config.json`) and automatically syncs the Antigravity plugin into `~/.gemini/config/plugins/<name>/` if already installed (or when `--install` is passed).
+
 ## 0.7.0 — 2026-12-16
 
 - **Visual Profile & `.plugin` Builder (`rf setup` / auto-launched in `rf dashboard`):**
