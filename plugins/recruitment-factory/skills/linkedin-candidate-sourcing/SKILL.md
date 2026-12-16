@@ -6,7 +6,7 @@ description: "Run LinkedIn candidate sourcing (regular LinkedIn search or fallba
 # LinkedIn Candidate Sourcing & Verification
 
 ## ⛔ RULE #1 — NO JS, NO JSON, NO BROWSER INJECTIONS. EVER.
-Obey `references/browser-safety.md` & `references/privacy.md`. Never run JS/scripts/`javascript_tool`/`eval`, inject JS/JSON/DOM/storage, call LinkedIn internal APIs, or run automated loops. Use normal `navigate`, page reads, and human pacing only; STOP and ask the recruiter if anything needs JS.
+Obey `references/browser-safety.md` & `references/privacy.md`. Never run JS/scripts/`javascript_tool`, inject JS/JSON/DOM/storage, call LinkedIn internal APIs, or run automated loops. Use normal `navigate`, page reads, and human pacing only; STOP and ask the recruiter if anything needs JS.
 
 ## Default Source & Storage
 - **Default search:** **regular LinkedIn search** (`--source linkedin`). Read ONLY the matching channel guide (`references/sourcing-linkedin-free.md` — or the other if `--source` overrides).

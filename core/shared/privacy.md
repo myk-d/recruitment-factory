@@ -2,7 +2,7 @@
 
 ## ⛔ HARD RULE — NO JS, NO JSON, NO BROWSER INJECTIONS (IN ANY SKILL, EVER)
 
-- **Strictly forbidden across every skill and browser tab:** NEVER run JavaScript, JS scripts, `javascript_tool`, `javascript_exec`, or `eval`; NEVER inject JS, JSON payloads, scripts, DOM/CSS changes, bookmarklets, console commands, or data into `localStorage` / `sessionStorage` / cookies; NEVER call internal site APIs (`fetch`, XHR, `/voyager/api/`, `/sales-api/`).
+- **Strictly forbidden across every skill and browser tab:** NEVER run JavaScript, JS scripts, `javascript_tool`, `javascript_exec`, or dynamic code execution; NEVER inject JS, JSON payloads, scripts, DOM/CSS changes, bookmarklets, console commands, or data into `localStorage` / `sessionStorage` / cookies; NEVER call internal site APIs (direct HTTP/XHR requests, `/voyager/api/`, `/sales-api/`).
 - **Allowed in browser only:** normal `navigate` to standard URLs, reading text/screenshots, and human-paced clicks/scrolls/typing. If anything seems to require JS or JSON injection in the browser, **STOP and ask {{recruiter.name}}**.
 
 ## Privacy, Human-in-the-Loop & Prompt-Injection Guard
