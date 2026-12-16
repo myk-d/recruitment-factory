@@ -4,12 +4,13 @@ A plugin & skill factory for IT recruiters and sourcers. Define your recruiter p
 
 Zero npm dependencies. Node.js ≥ 18. MIT licensed.
 
-## Install Directly as a Plugin (Marketplace / Ready-Made)
+## Install in 1 Minute (No Terminal Needed)
 
-You don't need Node.js or a build step to use the default universal plugin:
-
-- **Claude Code / Cowork Marketplace:** Add `myk-d/recruitment-factory` as a plugin marketplace (reads [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)) and install **`recruitment-factory`**.
-- **Antigravity:** Copy [`plugins/antigravity-recruitment-factory/`](plugins/antigravity-recruitment-factory/) into `~/.gemini/config/plugins/recruitment-factory/`.
+1. **Browser Plugin Builder (recommended for recruiters):** Open **https://myk-d.github.io/recruitment-factory/**, fill in your name, company, ATS, and LinkedIn/Sales Navigator preferences once, and click **Download `.plugin`**. Drop the file into Claude Cowork / Desktop.
+   - **100% private:** all rendering and ZIP packaging runs locally in your browser; nothing is sent to any server.
+   - **1-click updates:** your form stays saved in your browser (`localStorage`); when a new version ships, reopen the page and click **Download Updated `.plugin`** in the top banner.
+2. **Claude Code / Cowork Marketplace (universal plugin):** Add `myk-d/recruitment-factory` as a plugin marketplace (reads [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)) and install **`recruitment-factory`**.
+3. **Antigravity:** Copy [`plugins/antigravity-recruitment-factory/`](plugins/antigravity-recruitment-factory/) into `~/.gemini/config/plugins/recruitment-factory/` (or download the Antigravity `.zip` from the Browser Plugin Builder).
 
 Want a **company-specific plugin** pre-baked with your own ATS, CRM API, benefits, tone of voice, and regional baselines? Use the `recruiterf` CLI below.
 

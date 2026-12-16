@@ -534,6 +534,31 @@ function cmdBuildMarketplace() {
 	console.log('  ✓ plugins/antigravity-recruitment-factory/ (Antigravity)');
 }
 
+function cmdBuildSite() {
+	const siteDir = path.join(HOME, 'site');
+	fs.mkdirSync(siteDir, { recursive: true });
+	const files = {};
+	for (const sub of ['core', 'adapters']) {
+		for (const { full, rel } of walkFiles(path.join(HOME, sub))) {
+			files[`${sub}/${rel}`] = fs.readFileSync(full, 'utf8');
+		}
+	}
+	const bundle = {
+		version: VERSION,
+		builtAt: new Date().toISOString().slice(0, 10),
+		defaults: DEFAULTS(),
+		manifest: MANIFEST(),
+		options: {
+			ats: listAdapters('ats'),
+			crm: listAdapters('crm'),
+			sourcing: listAdapters('sourcing'),
+		},
+		files,
+	};
+	write(path.join(siteDir, 'bundle.json'), JSON.stringify(bundle), 0o644);
+	console.log(`Built static site bundle → site/bundle.json (v${VERSION}, ${Object.keys(files).length} templates)`);
+}
+
 function cmdList() {
 	const manifest = MANIFEST();
 	console.log(`recruitment-factory v${VERSION}`);
@@ -574,6 +599,7 @@ Usage:
   recruiterf update [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>] [--install]
   recruiterf build [profile-dir|config.json] [--target ...] [--out <dir>]
   recruiterf build-marketplace
+  recruiterf build-site
   recruiterf dashboard [roles-dir] [--port ${DEFAULT_PORT}] [--open]
   recruiterf setup [roles-dir] [--port ${DEFAULT_PORT}] [--open]
   recruiterf doctor [profile-dir|config.json]
@@ -589,6 +615,8 @@ Usage:
 		cmdBuild(pos[1], { targets, out: flags.out });
 	} else if (cmd === 'build-marketplace') {
 		cmdBuildMarketplace();
+	} else if (cmd === 'build-site') {
+		cmdBuildSite();
 	} else if (cmd === 'dashboard' || cmd === 'setup') {
 		startDashboard({ rootDir: pos[1] || process.cwd(), port: flags.port ? Number(flags.port) : DEFAULT_PORT }).then(({ port }) => {
 			const url = `http://127.0.0.1:${port}${cmd === 'setup' ? '/setup' : ''}`;

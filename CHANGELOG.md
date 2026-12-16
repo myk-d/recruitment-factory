@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 2026-12-16
+
+- **Zero-terminal Browser Plugin Builder (GitHub Pages):**
+  - Added `site/index.html` and `npm run build:site` (`recruiterf build-site` → `site/bundle.json`).
+  - Recruiters fill in their profile in the browser (saved in `localStorage`, with Export/Import JSON for teams) and download a custom `.plugin` or Antigravity `.zip` generated 100% client-side with zero backend.
+  - Automatic update banner (`vOld → vNew`) with 1-click re-download whenever a new release deploys via `.github/workflows/pages.yml`.
+
 ## 0.8.0 — 2026-12-16
 
 - **Renamed CLI command from `rf` to `recruiterf` (`bin/recruiterf.mjs`):** Avoids any visual confusion with `rm -rf`; install globally with `npm link` to run `recruiterf` from any directory.

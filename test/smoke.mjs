@@ -257,6 +257,13 @@ try {
 	}
 	console.log('ok marketplace — catalog, Claude plugin, and Antigravity plugin verified');
 
+	// 3c. Verify static GitHub Pages bundle (site/bundle.json + site/index.html)
+	const siteBundle = JSON.parse(fs.readFileSync(path.join(HOME, 'site', 'bundle.json'), 'utf8'));
+	assert.equal(siteBundle.manifest.skills.length, 10);
+	assert.ok(Object.keys(siteBundle.files).length >= 30, 'site/bundle.json missing template files');
+	assert.ok(fs.existsSync(path.join(HOME, 'site', 'index.html')));
+	console.log(`ok site — bundle.json (${Object.keys(siteBundle.files).length} templates, v${siteBundle.version}) verified`);
+
 	// 4. Privacy guard: ensure zero real personal/company identifiers in repo source
 	const forbidden = ['Limestone', 'cher-crm', 'Iryna'];
 	for (const file of walk(HOME)) {
