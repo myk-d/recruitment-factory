@@ -1,61 +1,30 @@
 ---
 name: github-candidate-sourcing
-description: "Use when {{recruiter.name}} wants to find IT candidates on GitHub by role, tech stack, location and recent activity, and get a verified shortlist with profile links and fit notes."
+description: "Find IT candidates on GitHub via REST API by stack, location, and recent activity, returning a verified shortlist with public-only profile links and fit notes."
 ---
 
 # GitHub Candidate Sourcing
 
-Finds engineers on GitHub who match a role and produces a concise, verified shortlist for outreach (and optional saving to {{crm.label}} per `references/crm.md`).
-
-Follow `references/sourcing-github.md`, `references/safety.md`, and `references/communication-style.md`.
+Find engineers on GitHub matching the role and return a verified shortlist for {{recruiter.name}}. Follow `references/sourcing-github.md` and `references/privacy.md`; read `references/crm.md` only when saving selected candidates, and `references/communication-style.md` only when drafting outreach.
 
 ## Inputs
+Reuse stack/location from Role Analysis or ICP (`references/role-protocol.md`). Ask only for missing items (defaults in brackets):
+- Role & seniority; must-have & nice-to-have tech; location (vary spellings, e.g. `"Kyiv"`, `"Kiev"`, `"Ukraine"`).
+- Activity window `[last 12 months]` · min signal `[none — strong engineers often have quiet profiles]` · shortlist size `[15–20]`.
 
-Pull stack, seniority, and location from the Role Analysis or ICP matrix if already in context (`references/role-protocol.md`). Ask {{recruiter.name}} only for what is missing (defaults in brackets):
-- Role name & seniority
-- Must-have technologies (primary languages, frameworks)
-- Nice-to-have technologies
-- Location (country/city; vary local/alternate spellings, e.g. `"Kyiv"`, `"Kiev"`, `"Ukraine"`)
-- Recent public activity window `[last 12 months]`
-- Minimum signal `[none — many strong engineers have quiet profiles]`
-- Target shortlist size `[15–20]`
+## Workflow
+1. Search via `gh api` (or `curl` to `https://api.github.com`), pacing to stay under unauthenticated limits (~10 search req/min; report immediately if rate-limited):
+   - **Users** (`GET /search/users`): narrow → broad variations across language & location spellings.
+   - **Repos** (`GET /search/repositories`): `topic:<topic> language:<lang> pushed:>YYYY-MM-DD` → owners & top contributors.
+   - **Profile deep-check:** `GET /users/{login}` and `GET /users/{login}/repos?sort=pushed&per_page=30`.
+2. Evaluate each candidate on primary languages vs. must-haves, recent pushes, original maintained repos / OSS contributions (unchanged forks don't count), seniority hints, and public location/company/contact links.
+3. Score **Strong / Possible / Weak** (drop Weak).
 
-## Search Workflow (`references/sourcing-github.md`)
-
-Use `gh api` if `gh` is available, otherwise `curl` to `https://api.github.com`. Pace requests to stay within API limits (~10 search requests/min unauthenticated) and report immediately if rate-limited.
-
-1. **Users search** (`GET /search/users`): run narrow-to-broad variations across language and location spellings.
-2. **Repository search** (`GET /search/repositories`): find relevant active projects (`topic:<topic> language:<lang> pushed:>YYYY-MM-DD`) and inspect owners and top contributors.
-3. **Niche/dependency angle:** search repositories by topic or key library when the stack is rare.
-4. **Profile inspection:** for promising accounts, fetch `GET /users/{login}` and `GET /users/{login}/repos?sort=pushed&per_page=30`.
-
-## Evaluation per Candidate
-
-Check:
-- Primary languages vs. must-haves.
-- Recency of public pushes (not just old repos).
-- Quality signals: maintained original projects, meaningful OSS contributions, clear READMEs (unchanged forks do not count).
-- Seniority signals: architecture/complexity, OSS ownership, track record.
-- Public location, company, and public contact links ONLY if explicitly listed on the GitHub profile.
-
-Score each candidate against must-haves and nice-to-haves: **Strong** / **Possible** / **Weak** (drop Weak).
-
-## Privacy & Ethics Rules
-
-- Use ONLY information made public on the GitHub profile — **never** mine email addresses from git commit history or metadata.
-- Never guess identity or link accounts without an explicit link on the profile.
-- No bulk messaging — outreach is drafted one by one in {{recruiter.name}}'s natural style.
-- Mark ambiguous profiles (common name, no location) as `unverified`.
+## Strict Privacy Rules
+- Use **only** data publicly listed on the GitHub profile — **never** mine emails from git commit history or metadata.
+- Never guess cross-platform identity without an explicit profile link. Mark ambiguous profiles `unverified`. No bulk messaging.
 
 ## Output
+Table: `| Name / login | Profile link | Location | Main stack | Last active | Fit | Short note (1–2 plain sentences) |`
 
-Return a clean table:
-
-`| Name / login | Profile link | Location | Main stack | Last active | Fit | Short note |`
-
-Keep each note to 1–2 plain sentences (e.g. `"Maintains a Go CLI tool with 400 stars, active this month, looks mid-to-senior."`).
-
-After the table include:
-- Exact search queries used (repeatable/adjustable).
-- Any pool gaps (e.g. narrow location results → suggested widening).
-- Offered next steps: widen search, save selected candidates to {{crm.label}} (`references/crm.md`), or draft a warm 1-to-1 first message in {{recruiter.name}}'s voice.
+Follow with: exact search queries used, pool gaps, and offered next steps (widen search, save to {{crm.label}}, or draft warm 1-to-1 outreach).

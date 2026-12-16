@@ -12,12 +12,13 @@
 	"files": {
 		"role-analysis-hr-script": [
 			"shared:role-protocol",
-			"shared:safety",
+			"shared:privacy",
 			"ats:current",
 			"doc:company",
 			"doc:recruiter",
 			"doc:communicationStyle",
-			"doc:techGlossary"
+			"doc:techGlossary",
+			"script:rf-helper"
 		],
 		"candidate-icp-builder": [
 			"shared:role-protocol",
@@ -33,38 +34,38 @@
 		],
 		"linkedin-candidate-sourcing": [
 			"shared:role-protocol",
-			"shared:safety",
+			"shared:browser-safety",
+			"shared:privacy",
 			"crm:current",
-			"sourcing:linkedin-salesnav",
-			"sourcing:linkedin-free"
+			"sourcing:linkedin",
+			"script:rf-helper"
 		],
 		"linkedin-multisourcing": [
 			"shared:role-protocol",
-			"shared:safety",
+			"shared:browser-safety",
+			"shared:privacy",
 			"crm:current",
-			"sourcing:linkedin-salesnav",
-			"sourcing:linkedin-free"
+			"sourcing:linkedin"
 		],
 		"github-candidate-sourcing": [
 			"shared:role-protocol",
-			"shared:safety",
+			"shared:privacy",
 			"crm:current",
 			"sourcing:github",
 			"doc:communicationStyle"
 		],
 		"sourcer-screening-card": [
 			"shared:role-protocol",
-			"shared:safety",
+			"shared:privacy",
 			"shared:scoring",
 			"ats:current",
-			"doc:company",
 			"doc:techGlossary",
-			"doc:communicationStyle"
+			"doc:communicationStyle",
+			"script:rf-helper"
 		],
 		"candidate-rejection": [
-			"shared:safety",
-			"doc:communicationStyle",
-			"doc:company"
+			"shared:privacy",
+			"doc:communicationStyle"
 		]
 	}
 }

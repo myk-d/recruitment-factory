@@ -62,10 +62,13 @@ try {
 		const agRules = fs.readFileSync(path.join(outDir, 'antigravity-plugin', 'rules', 'AGENTS.md'), 'utf8');
 		assert.ok(agRules.includes('NO JAVASCRIPT'), `${example}: AGENTS.md missing Rule #1`);
 
-		// Validate standalone .skill ZIPs
+		// Validate standalone .skill ZIPs & token budget (SKILL.md <= 1000 est. tokens)
 		for (const skill of skillNames) {
 			const skillZip = path.join(outDir, 'skills', `${skill}.skill`);
 			assertValidZip(skillZip);
+			const skillMd = fs.readFileSync(path.join(outDir, 'claude-plugin', 'skills', skill, 'SKILL.md'), 'utf8');
+			const estTok = Math.ceil(skillMd.length / 4);
+			assert.ok(estTok <= 1000, `${example}/${skill}: SKILL.md too large (${estTok} est. tokens > 1000)`);
 		}
 
 		// Validate fixed build_document.sh (no duplicate --metadata title)
@@ -76,13 +79,46 @@ try {
 		console.log(`ok ${example} — ${skillNames.length} skills, 3 targets (${pluginEntries} entries in .plugin)`);
 	}
 
-	// 2. Verify regular LinkedIn mode (product-company has no Sales Navigator)
+	// 2. Verify regular LinkedIn mode & conditional bundling (product-company has no Sales Navigator and English-only)
 	const prodStrategy = fs.readFileSync(path.join(tmpBase, 'product-company', 'claude-plugin', 'skills', 'sourcing-strategy-generator', 'SKILL.md'), 'utf8');
 	assert.ok(prodStrategy.includes('--source linkedin'), 'product-company should default to --source linkedin');
 	assert.ok(!prodStrategy.includes('Sales Navigator block:'), 'product-company should omit Sales Navigator block');
 	const prodLinkedin = fs.readFileSync(path.join(tmpBase, 'product-company', 'claude-plugin', 'skills', 'linkedin-candidate-sourcing', 'SKILL.md'), 'utf8');
 	assert.ok(prodLinkedin.includes('regular LinkedIn search'), 'product-company should default to regular LinkedIn search');
-	console.log('ok linkedin-free mode — verified without Sales Navigator');
+	assert.ok(
+		!fs.existsSync(path.join(tmpBase, 'product-company', 'claude-plugin', 'skills', 'linkedin-candidate-sourcing', 'references', 'sourcing-linkedin-salesnav.md')),
+		'product-company must not bundle sourcing-linkedin-salesnav.md',
+	);
+	const prodRejection = fs.readFileSync(path.join(tmpBase, 'product-company', 'claude-plugin', 'skills', 'candidate-rejection', 'SKILL.md'), 'utf8');
+	assert.ok(!prodRejection.includes('Ukrainian Mirror'), 'English-only profile must omit Ukrainian Mirror');
+	console.log('ok conditional bundling — linkedin-free & language gating verified');
+
+	// 2b. Verify deterministic helper script (pitch-check, dedupe, tenure)
+	const helper = path.join(HOME, 'core', 'scripts', 'rf-helper.mjs');
+	const pitchOk = execFileSync(process.execPath, [helper, 'pitch-check', 'Hi Alex, we are hiring a Senior Go Engineer at Kestrel Labs [role link] to build distributed telemetry. Interested? Send me your CV!'], { encoding: 'utf8' });
+	assert.ok(pitchOk.startsWith('OK'), `pitch-check expected OK, got: ${pitchOk}`);
+
+	const existingFile = path.join(tmpBase, 'existing.json');
+	const incomingFile = path.join(tmpBase, 'incoming.json');
+	fs.writeFileSync(existingFile, JSON.stringify(['https://www.linkedin.com/in/jane-doe/?trk=abc']));
+	fs.writeFileSync(incomingFile, JSON.stringify(['https://linkedin.com/in/Jane-Doe/en/', 'https://www.linkedin.com/in/new-dev/', 'https://www.linkedin.com/sales/lead/ACw123,NAME_SEARCH,x']));
+	const dedupeRes = JSON.parse(execFileSync(process.execPath, [helper, 'dedupe', existingFile, incomingFile], { encoding: 'utf8' }));
+	assert.deepEqual(dedupeRes.unique, ['https://www.linkedin.com/in/new-dev/']);
+	assert.equal(dedupeRes.duplicates.length, 1);
+	assert.equal(dedupeRes.invalidSalesNav.length, 1);
+
+	const jobsFile = path.join(tmpBase, 'jobs.json');
+	fs.writeFileSync(
+		jobsFile,
+		JSON.stringify([
+			{ employer: 'Alpha', title: 'Senior Dev', start: '2023-01', end: '2025-06' },
+			{ employer: 'Beta', title: 'Consultant', start: '2024-06', end: '2025-01' },
+		]),
+	);
+	const tenureRes = JSON.parse(execFileSync(process.execPath, [helper, 'tenure', jobsFile], { encoding: 'utf8' }));
+	assert.equal(tenureRes.overlaps.length, 1);
+	assert.equal(tenureRes.overlaps[0].months, 8);
+	console.log('ok rf-helper — pitch-check, dedupe, tenure');
 
 	// 3. Verify CLI commands: list, doctor, init
 	const listOut = execFileSync(process.execPath, [BIN, 'list'], { encoding: 'utf8' });
