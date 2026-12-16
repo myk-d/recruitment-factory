@@ -19,6 +19,6 @@ Every sourcing run **always** produces or updates one private interactive artifa
 
 ## Creating or Updating an Artifact
 
-- **When shell is available:** run `node scripts/rf-helper.mjs artifact <artifact-dir> --title "<Role — Location>" --label "<role-slug>" --add <new-candidates.json>`. It automatically reads any existing `candidates.jsonl`, deduplicates by normalized URL/slug (rejecting `/sales/lead/` links), appends ONLY new candidates with today's `found` date, preserves all existing rows/dates/recruiter fields, and refreshes `index.html`.
-- **When running in Claude artifacts without shell:** check whether an artifact already exists for this role; if yes, **update it additively** (keep every existing row and its original `found` date untouched, append new candidates with today's `found: YYYY-MM-DD`, update stats cards and updated date).
+
+- **Creating / updating directly as an artifact:** check whether an artifact already exists for this role; if yes, **update it additively** (keep every existing row and its original `found` date untouched, append new candidates with today's `found: YYYY-MM-DD`, update stats cards and updated date).
 - **Privacy:** Keep artifacts private; never change sharing; never include phone numbers or personal email addresses.

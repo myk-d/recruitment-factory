@@ -13,7 +13,7 @@ Reuse stack/location from Role Analysis or ICP (`references/role-protocol.md`). 
 - Activity window `[last 12 months]` · min signal `[none — strong engineers often have quiet profiles]` · shortlist size `[15–20]`.
 
 ## Workflow
-1. Search via `gh api` (or `curl` to `https://api.github.com`), pacing to stay under unauthenticated limits (~10 search req/min; report immediately if rate-limited):
+1. Search via public GitHub REST API (`https://api.github.com`) or public GitHub web search, pacing to stay under unauthenticated limits (~10 search req/min; report immediately if rate-limited):
    - **Users** (`GET /search/users`): narrow → broad variations across language & location spellings.
    - **Repos** (`GET /search/repositories`): `topic:<topic> language:<lang> pushed:>YYYY-MM-DD` → owners & top contributors.
    - **Profile deep-check:** `GET /users/{login}` and `GET /users/{login}/repos?sort=pushed&per_page=30`.
@@ -25,5 +25,5 @@ Reuse stack/location from Role Analysis or ICP (`references/role-protocol.md`). 
 - Never guess cross-platform identity without an explicit profile link. Mark ambiguous profiles `unverified`. No bulk messaging.
 
 ## Output (Always Produce/Update Role Artifact)
-1. **Create or additively update the role's interactive artifact** (`index.html` + `candidates.jsonl` via `node scripts/rf-helper.mjs artifact <dir> --title "..." --label "..." --add <new.json>` or `references/crm.md`): map `Strong` → `MATCH`, `Possible` → `BORDERLINE`, set `found: YYYY-MM-DD` for newly found candidates, and never overwrite existing candidates' original `found` dates or recruiter fields.
+1. **Create or additively update the role's interactive artifact** (`index.html` + `candidates.jsonl`{{#plugin.includeScripts}} via `node scripts/rf-helper.mjs artifact <dir> --title "..." --label "..." --add <new.json>`{{/plugin.includeScripts}} per `references/crm.md`): map `Strong` → `MATCH`, `Possible` → `BORDERLINE`, set `found: YYYY-MM-DD` for newly found candidates, and never overwrite existing candidates' original `found` dates or recruiter fields.
 2. Also show a compact summary table in chat (`| Name / login | Profile link | Location | Main stack | Last active | Fit | Found | Short note |`), exact search queries used, pool gaps, and offered next steps (widen search or hand off to `candidate-outreach` for warm 1-to-1 messages).

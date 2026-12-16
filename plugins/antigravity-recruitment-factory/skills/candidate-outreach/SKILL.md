@@ -17,7 +17,7 @@ Draft personalized 1-to-1 outreach for the hiring company in the recruiter's nat
 ## Rules
 - **Personalization must be real:** Reference 1–2 genuine specifics from the candidate's actual work (a project, migration, OSS repo, domain) — never generic flattery (`"I was blown away by your impressive profile"`).
 - **Length limits:**
-  - `linkedin-note`: hard **300-char cap** (~220–250 chars with `[role link]`). Verify with `node scripts/rf-helper.mjs pitch-check "<text>"` when shell is available.
+  - `linkedin-note`: hard **300-char cap** (~220–250 chars with `[role link]`).
   - `linkedin-message` / `inmail`: **60–110 words**, 2 short paragraphs max.
   - `email`: concise subject line (5–8 words, no clickbait) + **80–130 words** body.
 - **Structure:** Warm greeting → 1 specific personal hook → 1-line role + `the hiring company` value prop → low-pressure CTA (e.g. `"Open to a quick chat or happy to share details?"`).

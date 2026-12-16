@@ -1,6 +1,6 @@
 # Sourcing Channel: GitHub
 
-- Uses GitHub REST API (`gh api` if `gh` is available, otherwise `curl` to `https://api.github.com`).
+- Uses public GitHub REST API endpoints (`https://api.github.com`) or public GitHub web search.
 - Unauthenticated rate limits are low (~10 search requests/minute): pace requests carefully and report immediately if a rate limit is hit.
 - Three search angles:
   1. **Users search** (`GET /search/users`): `language:<lang> location:<city/country> repos:>5` — vary location spellings (e.g. Kyiv / Kiev / Ukraine).

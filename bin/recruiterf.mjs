@@ -213,8 +213,10 @@ export function renderSkills(cfg, profileDir, manifest) {
 		if (!exists(skillSrcDir)) die(`skill directory missing: ${skillSrcDir}`);
 
 		const files = [];
+		const includeScripts = cfg.plugin?.includeScripts !== false;
 		// 1. Copy/render everything inside core/skills/<skill>/
 		for (const { full, rel } of walkFiles(skillSrcDir)) {
+			if (!includeScripts && !/\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$/i.test(rel)) continue;
 			const isText = /\.(md|sh|css|txt|json)$/i.test(rel);
 			const data = isText ? render(fs.readFileSync(full, 'utf8'), cfg) : fs.readFileSync(full);
 			const mode = rel.endsWith('.sh') ? 0o755 : 0o644;
@@ -259,6 +261,7 @@ export function renderSkills(cfg, profileDir, manifest) {
 				srcPath = path.join(HOME, 'adapters', 'sourcing', `${key}.md`);
 				outName = `references/sourcing-${key}.md`;
 			} else if (kind === 'script') {
+				if (!includeScripts) continue;
 				srcPath = path.join(HOME, 'core', 'scripts', `${key}.mjs`);
 				outName = `scripts/${key}.mjs`;
 				const data = fs.readFileSync(srcPath);

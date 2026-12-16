@@ -24,13 +24,13 @@ Obey `references/browser-safety.md` & `references/privacy.md`. Never run JS/scri
    - Work in **one tab** (max 2 open). Save progress to a local scratch JSON + unchecked queue file after every profile.
    - **Immediate stop** on any pause, CAPTCHA, monthly limit, or restriction warning.
    - Track `searches`, `found`, `profilesChecked`.
-3. **Deduplicate Before Verifying:** Use `node scripts/rf-helper.mjs dedupe <existing.json> <incoming.json>` (or `references/crm.md` check) to skip known URLs and catch any `/sales/lead/` links before opening `/details/` pages.
+3. **Deduplicate Before Verifying:** Normalize URLs{{#plugin.includeScripts}} (via `node scripts/rf-helper.mjs dedupe <existing.json> <incoming.json>`){{/plugin.includeScripts}} and check `references/crm.md` to skip known URLs and catch any `/sales/lead/` links before opening `/details/` pages.
 4. **Verify on `/in/<slug>/` Profiles (never trust headlines):**
    - **Location:** matches `--location`.
    - **Tech/Stack:** check `/details/skills/`, `/details/experience/` descriptions & tagged skills, About, posts (scroll incrementally if lazy-loaded). Record role + dates evidence.
    - **YoE (`--experienceNote`):** compute from dates — **first-use span** & **sum of roles naming tech**. Both pass → `MATCH`; only span passes → `BORDERLINE` (flag exact numbers); neither → fail.
    - **Seniority & Certs:** verify titles/dates; reject headline-only claimers, empty profiles, and non-hands-on executives unless requested. Note unlinked/generic-icon employers. **ISTQB = QA roles only**; certs need formal issuer/date/ID.
-5. **Always Create/Update Role Artifact (`references/crm.md`):** Run `node scripts/rf-helper.mjs artifact <dir> --title "..." --label "..." --add <new.json>` (or additively update the role's artifact) to append new `MATCH`/`BORDERLINE` candidates with today's `found: YYYY-MM-DD`, preserving existing `found` dates and recruiter fields (`status`, `fav`, `rec`). Read back to confirm counts.
+5. **Always Create/Update Role Artifact (`references/crm.md`):** {{#plugin.includeScripts}}Run `node scripts/rf-helper.mjs artifact <dir> --title "..." --label "..." --add <new.json>` or {{/plugin.includeScripts}}Create/additively update the role's interactive artifact (`index.html` + `candidates.jsonl`) appending new `MATCH`/`BORDERLINE` candidates with today's `found: YYYY-MM-DD`, preserving existing `found` dates and recruiter fields (`status`, `fav`, `rec`). Read back to confirm counts.
 
 ## Final Summary
 Report tool used, params/filters, `searches / found / checked`, pages remaining & queue size, artifact path + added/skipped counts (`MATCH`/`BORDERLINE`) with evidence, near-misses (not saved), headline-only claimers, and any throttling notices.

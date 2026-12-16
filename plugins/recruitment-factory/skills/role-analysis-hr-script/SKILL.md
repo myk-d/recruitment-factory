@@ -15,7 +15,7 @@ Produce deliverables in order for the recruiter (the hiring company). Load refer
 Read the JD and any ATS fields (seniority, salary range, location/format, priority, start date). Mark missing values `"to clarify"` — never invent budget or seniority.
 
 ## Step 2 — LinkedIn Pitch (deliver first, directly in chat)
-- **Hard 300-char limit** (target **220–250 chars** with `[role link]` placeholder). Verify length with `node scripts/rf-helper.mjs pitch-check "<message>"` if shell is available.
+- **Hard 300-char limit** (target **220–250 chars** with `[role link]` placeholder).
 - **Structure:** `Hi [Candidate Name],` → 1-line hook on standout tech/opportunity from JD → role title + `the hiring company` + `[role link]` → short low-pressure CV CTA (rotate natural phrasings).
 - **Only two placeholders:** `[Candidate Name]` and `[role link]`. Everything else concrete.
 - **Language:** English by default (switch only if explicitly requested). Do not duplicate inside the compiled package.
@@ -29,5 +29,5 @@ Read the JD and any ATS fields (seniority, salary range, location/format, priori
   2. Role-specific questions + 3–5 quick tech-check questions with an **INTERNAL ONLY — Answer Key**.
   3. Standard soft-skills & collaboration bank.
 
-## Step 7 — Render PDF/DOCX (only if requested)
-Run `scripts/build_document.sh <input.md> "<Title>" <output_basename> [pdf|docx]`. Keep the Markdown `# [Role Title] — Role Analysis Package` H1 as the **only** visible title (never pass `--metadata title`).
+## Step 7 — Export Document (only if requested)
+Keep the Markdown `# [Role Title] — Role Analysis Package` H1 as the **only** visible title (never pass duplicate title metadata).

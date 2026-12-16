@@ -61,6 +61,7 @@
 		"name": "",
 		"displayName": "",
 		"version": "0.1.0",
+		"includeScripts": true,
 		"description": "End-to-end IT recruiting and sourcing toolkit: role analysis, ICP, sourcing strategy, LinkedIn/GitHub sourcing, screening cards, and candidate rejections.",
 		"suggestedPrompts": [
 			"Analyze this JD and build the role package + LinkedIn pitch",
