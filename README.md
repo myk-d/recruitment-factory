@@ -6,6 +6,8 @@ Zero npm dependencies. Node.js ≥ 18. MIT licensed.
 
 ## Install in 1 Minute (No Terminal Needed)
 
+See [INSTALL.md](INSTALL.md) for full step-by-step & agent-guided instructions. In short:
+
 1. **Browser Plugin Builder (recommended for recruiters):** Open **https://myk-d.github.io/recruitment-factory/**, fill in your name, company, ATS, and LinkedIn/Sales Navigator preferences once, and click **Download `.plugin`**. Drop the file into Claude Cowork / Desktop.
    - **100% private:** all rendering and ZIP packaging runs locally in your browser; nothing is sent to any server.
    - **1-click updates:** your form stays saved in your browser (`localStorage`); when a new version ships, reopen the page and click **Download Updated `.plugin`** in the top banner.
