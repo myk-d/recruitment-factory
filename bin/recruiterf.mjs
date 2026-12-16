@@ -283,6 +283,12 @@ function buildPluginReadme(cfg, skills) {
 		'',
 		cfg.plugin.description,
 		'',
+		'## Install',
+		'',
+		'```text',
+		`/plugin install ${cfg.plugin.name} --marketplace myk-d/recruitment-factory`,
+		'```',
+		'',
 		`- **Company:** ${cfg.company.name} (${cfg.company.type})`,
 		`- **Recruiter:** ${cfg.recruiter.name}`,
 		`- **ATS:** ${cfg.ats.label} (\`${cfg.ats.type}\`)`,
@@ -329,14 +335,18 @@ export function cmdBuild(configPath, opts = {}) {
 
 	if (targets.includes('claude-plugin')) {
 		const cpDir = path.join(outDir, 'claude-plugin');
+		const iconPath = path.join(HOME, 'core', 'assets', 'icon.png');
+		const hasIcon = exists(iconPath);
 		const cpManifest = {
 			name: cfg.plugin.name,
 			version: cfg.plugin.version,
 			description: cfg.plugin.description,
 			author: { name: cfg.recruiter.name },
+			...(hasIcon ? { icon: '.claude-plugin/icon.png' } : {}),
 		};
 		const bundleEntries = [
 			{ name: '.claude-plugin/plugin.json', data: Buffer.from(JSON.stringify(cpManifest, null, 2) + '\n', 'utf8'), mode: 0o644 },
+			...(hasIcon ? [{ name: '.claude-plugin/icon.png', data: fs.readFileSync(iconPath), mode: 0o644 }] : []),
 			{ name: 'README.md', data: Buffer.from(readme, 'utf8'), mode: 0o644 },
 		];
 		for (const [skill, files] of skillsMap) {
@@ -352,17 +362,21 @@ export function cmdBuild(configPath, opts = {}) {
 
 	if (targets.includes('antigravity-plugin')) {
 		const agDir = path.join(outDir, 'antigravity-plugin');
+		const iconPath = path.join(HOME, 'core', 'assets', 'icon.png');
+		const hasIcon = exists(iconPath);
 		// Strictly valid Antigravity plugin.json top-level fields only
 		const agManifest = {
 			name: cfg.plugin.name,
 			displayName: cfg.plugin.displayName,
 			version: cfg.plugin.version,
 			description: cfg.plugin.description,
+			...(hasIcon ? { logo: 'assets/icon.png' } : {}),
 		};
 		if (cfg.plugin.suggestedPrompts?.length) agManifest.suggestedPrompts = cfg.plugin.suggestedPrompts.slice(0, 3);
 		if (cfg.recruiter.name) agManifest.author = cfg.recruiter.name;
 
 		write(path.join(agDir, 'plugin.json'), JSON.stringify(agManifest, null, 2) + '\n', 0o644);
+		if (hasIcon) write(path.join(agDir, 'assets', 'icon.png'), fs.readFileSync(iconPath), 0o644);
 		write(path.join(agDir, 'README.md'), readme, 0o644);
 		write(path.join(agDir, 'rules', 'AGENTS.md'), buildAntigravityRules(cfg), 0o644);
 		for (const [skill, files] of skillsMap) {
@@ -467,10 +481,13 @@ function cmdBuildMarketplace() {
 	// 1. Claude Cowork / Claude Code plugin at plugins/recruitment-factory/
 	const claudePluginDir = path.join(HOME, 'plugins', 'recruitment-factory');
 	fs.rmSync(claudePluginDir, { recursive: true, force: true });
+	const iconPath = path.join(HOME, 'core', 'assets', 'icon.png');
+	const hasIcon = exists(iconPath);
 	const cpManifest = {
 		name: cfg.plugin.name,
 		version: VERSION,
 		description: cfg.plugin.description,
+		...(hasIcon ? { icon: '.claude-plugin/icon.png' } : {}),
 		author: { name: 'recruitment-factory', url: 'https://github.com/myk-d/recruitment-factory' },
 		homepage: 'https://github.com/myk-d/recruitment-factory',
 		repository: 'https://github.com/myk-d/recruitment-factory',
@@ -478,6 +495,7 @@ function cmdBuildMarketplace() {
 		keywords: ['recruiting', 'sourcing', 'hr', 'linkedin', 'github', 'screening', 'icp', 'outreach'],
 	};
 	write(path.join(claudePluginDir, '.claude-plugin', 'plugin.json'), JSON.stringify(cpManifest, null, 2) + '\n', 0o644);
+	if (hasIcon) write(path.join(claudePluginDir, '.claude-plugin', 'icon.png'), fs.readFileSync(iconPath), 0o644);
 	write(path.join(claudePluginDir, 'README.md'), readme, 0o644);
 	for (const [skill, files] of skillsMap) {
 		for (const f of files) write(path.join(claudePluginDir, 'skills', skill, f.rel), f.data, f.mode);
@@ -516,12 +534,14 @@ function cmdBuildMarketplace() {
 		displayName: cfg.plugin.displayName,
 		version: VERSION,
 		description: cfg.plugin.description,
+		...(hasIcon ? { logo: 'assets/icon.png' } : {}),
 		suggestedPrompts: cfg.plugin.suggestedPrompts.slice(0, 3),
 		author: { name: 'myk-d', url: 'https://github.com/myk-d' },
 		homepage: 'https://github.com/myk-d/recruitment-factory',
 		repository: 'https://github.com/myk-d/recruitment-factory',
 	};
 	write(path.join(agPluginDir, 'plugin.json'), JSON.stringify(agManifest, null, 2) + '\n', 0o644);
+	if (hasIcon) write(path.join(agPluginDir, 'assets', 'icon.png'), fs.readFileSync(iconPath), 0o644);
 	write(path.join(agPluginDir, 'README.md'), readme, 0o644);
 	write(path.join(agPluginDir, 'rules', 'AGENTS.md'), buildAntigravityRules(cfg), 0o644);
 	for (const [skill, files] of skillsMap) {
@@ -540,6 +560,7 @@ function cmdBuildSite() {
 	const files = {};
 	for (const sub of ['core', 'adapters']) {
 		for (const { full, rel } of walkFiles(path.join(HOME, sub))) {
+			if (!/\.(md|json|mjs|sh|css|txt)$/i.test(rel)) continue;
 			files[`${sub}/${rel}`] = fs.readFileSync(full, 'utf8');
 		}
 	}

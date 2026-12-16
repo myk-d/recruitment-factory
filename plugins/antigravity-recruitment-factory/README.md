@@ -2,6 +2,12 @@
 
 End-to-end IT recruiting & sourcing plugin: role analysis + LinkedIn pitch, weighted ICP, boolean ladders, safe LinkedIn & GitHub sourcing, outreach, screening cards, interview follow-ups, and rejections.
 
+## Install
+
+```text
+/plugin install recruitment-factory --marketplace myk-d/recruitment-factory
+```
+
 - **Company:** the hiring company (product)
 - **Recruiter:** the recruiter
 - **ATS:** ATS (`generic`)

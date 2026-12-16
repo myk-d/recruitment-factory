@@ -26,8 +26,7 @@ Best if you want automatic updates directly inside Claude without building a cus
 
 - **Claude Code:**
   ```text
-  /plugin marketplace add myk-d/recruitment-factory
-  /plugin install recruitment-factory@recruitment-factory
+  /plugin install recruitment-factory --marketplace myk-d/recruitment-factory
   ```
 - **Claude Cowork / Desktop:** Add `myk-d/recruitment-factory` as a plugin marketplace and install **recruitment-factory**, or download `recruitment-factory.plugin` from [GitHub Releases](https://github.com/myk-d/recruitment-factory/releases).
 

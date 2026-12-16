@@ -2,6 +2,7 @@
   "name": "recruitment-factory",
   "version": "0.9.1",
   "description": "End-to-end IT recruiting & sourcing plugin: role analysis + LinkedIn pitch, weighted ICP, boolean ladders, safe LinkedIn & GitHub sourcing, outreach, screening cards, interview follow-ups, and rejections.",
+  "icon": ".claude-plugin/icon.png",
   "author": {
     "name": "recruitment-factory",
     "url": "https://github.com/myk-d/recruitment-factory"
