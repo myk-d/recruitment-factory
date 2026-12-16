@@ -1,0 +1,22 @@
+{
+  "name": "recruitment-factory",
+  "version": "0.4.0",
+  "description": "End-to-end IT recruiting & sourcing plugin: role analysis + LinkedIn pitch, weighted ICP, boolean ladders, safe LinkedIn & GitHub sourcing, outreach, screening cards, interview follow-ups, and rejections.",
+  "author": {
+    "name": "recruitment-factory",
+    "url": "https://github.com/myk-d/recruitment-factory"
+  },
+  "homepage": "https://github.com/myk-d/recruitment-factory",
+  "repository": "https://github.com/myk-d/recruitment-factory",
+  "license": "MIT",
+  "keywords": [
+    "recruiting",
+    "sourcing",
+    "hr",
+    "linkedin",
+    "github",
+    "screening",
+    "icp",
+    "outreach"
+  ]
+}

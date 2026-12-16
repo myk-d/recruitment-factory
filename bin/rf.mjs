@@ -423,6 +423,83 @@ function cmdInit(targetDir, fromName = 'outsourcing-agency') {
 	console.log(`  node ${path.join(HOME, 'bin', 'rf.mjs')} build ${dest}`);
 }
 
+function cmdBuildMarketplace() {
+	const mpConfig = path.join(HOME, 'marketplace', 'config.json');
+	const { cfg, profileDir, manifest } = loadConfig(mpConfig);
+	const skillsMap = renderSkills(cfg, profileDir, manifest);
+	const skillNames = [...skillsMap.keys()];
+	const readme = buildPluginReadme(cfg, skillNames);
+
+	// 1. Claude Cowork / Claude Code plugin at plugins/recruitment-factory/
+	const claudePluginDir = path.join(HOME, 'plugins', 'recruitment-factory');
+	fs.rmSync(claudePluginDir, { recursive: true, force: true });
+	const cpManifest = {
+		name: cfg.plugin.name,
+		version: VERSION,
+		description: cfg.plugin.description,
+		author: { name: 'recruitment-factory', url: 'https://github.com/myk-d/recruitment-factory' },
+		homepage: 'https://github.com/myk-d/recruitment-factory',
+		repository: 'https://github.com/myk-d/recruitment-factory',
+		license: 'MIT',
+		keywords: ['recruiting', 'sourcing', 'hr', 'linkedin', 'github', 'screening', 'icp', 'outreach'],
+	};
+	write(path.join(claudePluginDir, '.claude-plugin', 'plugin.json'), JSON.stringify(cpManifest, null, 2) + '\n', 0o644);
+	write(path.join(claudePluginDir, 'README.md'), readme, 0o644);
+	for (const [skill, files] of skillsMap) {
+		for (const f of files) write(path.join(claudePluginDir, 'skills', skill, f.rel), f.data, f.mode);
+	}
+
+	// 2. Claude Marketplace catalog at .claude-plugin/marketplace.json
+	const marketplaceJson = {
+		name: 'recruitment-factory',
+		owner: { name: 'myk-d', url: 'https://github.com/myk-d' },
+		metadata: {
+			description: 'Recruiting & sourcing plugin marketplace for AI coding and coworking agents.',
+			version: VERSION,
+		},
+		plugins: [
+			{
+				name: cfg.plugin.name,
+				source: './plugins/recruitment-factory',
+				description: cfg.plugin.description,
+				version: VERSION,
+				author: { name: 'myk-d', url: 'https://github.com/myk-d' },
+				homepage: 'https://github.com/myk-d/recruitment-factory',
+				repository: 'https://github.com/myk-d/recruitment-factory',
+				license: 'MIT',
+				category: 'productivity',
+				keywords: ['recruiting', 'sourcing', 'hr', 'linkedin', 'github', 'screening'],
+			},
+		],
+	};
+	write(path.join(HOME, '.claude-plugin', 'marketplace.json'), JSON.stringify(marketplaceJson, null, 2) + '\n', 0o644);
+
+	// 3. Antigravity plugin at plugins/antigravity-recruitment-factory/
+	const agPluginDir = path.join(HOME, 'plugins', 'antigravity-recruitment-factory');
+	fs.rmSync(agPluginDir, { recursive: true, force: true });
+	const agManifest = {
+		name: cfg.plugin.name,
+		displayName: cfg.plugin.displayName,
+		version: VERSION,
+		description: cfg.plugin.description,
+		suggestedPrompts: cfg.plugin.suggestedPrompts.slice(0, 3),
+		author: { name: 'myk-d', url: 'https://github.com/myk-d' },
+		homepage: 'https://github.com/myk-d/recruitment-factory',
+		repository: 'https://github.com/myk-d/recruitment-factory',
+	};
+	write(path.join(agPluginDir, 'plugin.json'), JSON.stringify(agManifest, null, 2) + '\n', 0o644);
+	write(path.join(agPluginDir, 'README.md'), readme, 0o644);
+	write(path.join(agPluginDir, 'rules', 'AGENTS.md'), buildAntigravityRules(cfg), 0o644);
+	for (const [skill, files] of skillsMap) {
+		for (const f of files) write(path.join(agPluginDir, 'skills', skill, f.rel), f.data, f.mode);
+	}
+
+	console.log(`Built marketplace plugins (${skillNames.length} skills, v${VERSION}):`);
+	console.log('  ✓ .claude-plugin/marketplace.json');
+	console.log('  ✓ plugins/recruitment-factory/ (Claude Cowork / Claude Code)');
+	console.log('  ✓ plugins/antigravity-recruitment-factory/ (Antigravity)');
+}
+
 function cmdList() {
 	const manifest = MANIFEST();
 	console.log(`recruitment-factory v${VERSION}`);
@@ -461,6 +538,7 @@ if (isMain) {
 
 Usage:
   rf build [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>]
+  rf build-marketplace
   rf doctor [profile-dir|config.json]
   rf init <dir> [--from outsourcing-agency|product-company]
   rf list`);
@@ -469,6 +547,8 @@ Usage:
 	if (cmd === 'build') {
 		const targets = flags.target ? String(flags.target).split(',').map((s) => s.trim()).filter(Boolean) : undefined;
 		cmdBuild(pos[1], { targets, out: flags.out });
+	} else if (cmd === 'build-marketplace') {
+		cmdBuildMarketplace();
 	} else if (cmd === 'doctor') {
 		cmdDoctor(pos[1]);
 	} else if (cmd === 'init') {

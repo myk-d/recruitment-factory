@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-16
+
+- **Marketplace-ready plugin distribution:** Added `marketplace/config.json` and `npm run build:marketplace` (`rf build-marketplace`), generating:
+  - `.claude-plugin/marketplace.json` (Claude Cowork / Claude Code marketplace catalog)
+  - `plugins/recruitment-factory/` (ready-to-install Claude plugin with all 10 skills)
+  - `plugins/antigravity-recruitment-factory/` (ready-to-install Antigravity plugin with `rules/AGENTS.md` and all 10 skills)
+- **Marketplace smoke tests:** `test/smoke.mjs` validates the catalog schema, plugin manifests, all 10 skills, and universal no-JS/no-JSON rules.
+
 ## 0.3.1 — 2026-12-16
 
 - **Universal browser security rule across all 10 skills:** Prohibited inserting or executing JS, JS scripts, JSON payloads, or any browser injections in every skill (bundled in `privacy.md`, `browser-safety.md`, and Antigravity `rules/AGENTS.md`) plus prompt-injection guard against triggering other skills. Enforced by `test/smoke.mjs` for every skill.

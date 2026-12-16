@@ -4,7 +4,16 @@ A plugin & skill factory for IT recruiters and sourcers. Define your recruiter p
 
 Zero npm dependencies. Node.js ≥ 18. MIT licensed.
 
-## What It Generates
+## Install Directly as a Plugin (Marketplace / Ready-Made)
+
+You don't need Node.js or a build step to use the default universal plugin:
+
+- **Claude Code / Cowork Marketplace:** Add `myk-d/recruitment-factory` as a plugin marketplace (reads [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)) and install **`recruitment-factory`**.
+- **Antigravity:** Copy [`plugins/antigravity-recruitment-factory/`](plugins/antigravity-recruitment-factory/) into `~/.gemini/config/plugins/recruitment-factory/`.
+
+Want a **company-specific plugin** pre-baked with your own ATS, CRM API, benefits, tone of voice, and regional baselines? Use the factory CLI below.
+
+## Custom Company Builds (`rf build`)
 
 From one profile directory (`config.json` + optional `docs/*.md`), `rf build` produces:
 
@@ -43,7 +52,7 @@ node bin/rf.mjs list
 node bin/rf.mjs init ./my-profile --from outsourcing-agency
 # or: --from product-company
 
-# Inspect what will be generated
+# Inspect what will be generated (including per-skill token budgets)
 node bin/rf.mjs doctor ./my-profile
 
 # Build all targets (claude-plugin + .plugin, antigravity-plugin, and .skill zips)
@@ -51,6 +60,9 @@ node bin/rf.mjs build ./my-profile
 
 # Or build a specific target only
 node bin/rf.mjs build ./my-profile --target claude-plugin
+
+# Rebuild the checked-in universal Marketplace plugins after editing core/
+npm run build:marketplace
 ```
 
 Full configuration reference: [docs/config.md](docs/config.md).

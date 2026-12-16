@@ -134,6 +134,21 @@ try {
 	assert.ok(fs.existsSync(path.join(initDir, 'config.json')));
 	console.log('ok cli — list, doctor, init');
 
+	// 3b. Verify checked-in Marketplace catalog & plugins
+	const mpCatalog = JSON.parse(fs.readFileSync(path.join(HOME, '.claude-plugin', 'marketplace.json'), 'utf8'));
+	assert.equal(mpCatalog.plugins.length, 1);
+	const mpPluginDir = path.resolve(HOME, mpCatalog.plugins[0].source);
+	const mpPluginJson = JSON.parse(fs.readFileSync(path.join(mpPluginDir, '.claude-plugin', 'plugin.json'), 'utf8'));
+	assert.equal(mpPluginJson.name, 'recruitment-factory');
+	assert.equal(fs.readdirSync(path.join(mpPluginDir, 'skills')).length, 10, 'marketplace claude plugin must contain 10 skills');
+	const mpAgDir = path.join(HOME, 'plugins', 'antigravity-recruitment-factory');
+	const mpAgJson = JSON.parse(fs.readFileSync(path.join(mpAgDir, 'plugin.json'), 'utf8'));
+	for (const key of Object.keys(mpAgJson)) {
+		assert.ok(ALLOWED_AG_FIELDS.has(key), `Invalid marketplace Antigravity plugin.json field "${key}"`);
+	}
+	assert.ok(fs.readFileSync(path.join(mpAgDir, 'rules', 'AGENTS.md'), 'utf8').includes('NO JS / NO JSON / NO BROWSER INJECTIONS'));
+	console.log('ok marketplace — catalog, Claude plugin, and Antigravity plugin verified');
+
 	// 4. Privacy guard: ensure zero real personal/company identifiers in repo source
 	const forbidden = ['Limestone', 'cher-crm', 'Iryna'];
 	for (const file of walk(HOME)) {
