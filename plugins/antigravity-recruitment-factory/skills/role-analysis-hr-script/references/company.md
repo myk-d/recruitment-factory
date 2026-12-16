@@ -1,6 +1,6 @@
-# About your company
+# About the hiring company
 
-- **Company:** your company
+- **Company:** the hiring company
 - **Model:** product
 - **Headquarters:** Remote
 - **Contract / cooperation format:** Full-time employment or B2B contract
@@ -9,7 +9,7 @@
 
 > Customize this file (`docs/company.md`) in your profile with your company's approved description, benefits, PTO policy, and candidate-facing wording.
 
-your company builds modern software products and engineering teams across distributed locations.
+the hiring company builds modern software products and engineering teams across distributed locations.
 
 ## Benefits and Conditions
 

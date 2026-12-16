@@ -5,7 +5,7 @@ description: "Draft post-interview follow-ups (after HR screen or technical inte
 
 # Interview Follow-Ups & Process Updates
 
-Draft warm, clear post-interview communications for your company in the recruiter's voice (`references/communication-style.md`, `references/privacy.md`). Load `references/company.md` only when drafting offer-stage messages (benefits/PTO/contract terms) and `references/ats.md` when aligning next-stage notes.
+Draft warm, clear post-interview communications for the hiring company in the recruiter's voice (`references/communication-style.md`, `references/privacy.md`). Load `references/company.md` only when drafting offer-stage messages (benefits/PTO/contract terms) and `references/ats.md` when aligning next-stage notes.
 
 Supported candidate languages: **English, Ukrainian**.
 

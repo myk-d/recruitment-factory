@@ -115,14 +115,17 @@ try {
 	fs.writeFileSync(
 		jobsFile,
 		JSON.stringify([
-			{ employer: 'Alpha', title: 'Senior Dev', start: '2023-01', end: '2025-06' },
+			{ employer: 'Alpha', title: 'Mid Dev', start: '2023-01', end: '2024-01' },
+			{ employer: 'Alpha', title: 'Senior Dev', start: '2024-02', end: '2025-06' },
 			{ employer: 'Beta', title: 'Consultant', start: '2024-06', end: '2025-01' },
 		]),
 	);
 	const tenureRes = JSON.parse(execFileSync(process.execPath, [helper, 'tenure', jobsFile], { encoding: 'utf8' }));
+	assert.equal(tenureRes.jobs.length, 2, 'consecutive roles at the same employer must be merged into one stint');
+	assert.equal(tenureRes.jobs[0].months, 30);
 	assert.equal(tenureRes.overlaps.length, 1);
 	assert.equal(tenureRes.overlaps[0].months, 8);
-	console.log('ok rf-helper — pitch-check, dedupe, tenure');
+	console.log('ok rf-helper — pitch-check, dedupe, tenure (incl. same-employer merge)');
 
 	// 3. Verify CLI commands: list, doctor, init
 	const listOut = execFileSync(process.execPath, [BIN, 'list'], { encoding: 'utf8' });
@@ -147,6 +150,11 @@ try {
 		assert.ok(ALLOWED_AG_FIELDS.has(key), `Invalid marketplace Antigravity plugin.json field "${key}"`);
 	}
 	assert.ok(fs.readFileSync(path.join(mpAgDir, 'rules', 'AGENTS.md'), 'utf8').includes('NO JS / NO JSON / NO BROWSER INJECTIONS'));
+	for (const file of walk(mpPluginDir)) {
+		if (!file.endsWith('.md')) continue;
+		const txt = fs.readFileSync(file, 'utf8');
+		assert.ok(!/\b(the your|any your|herself)\b/i.test(txt), `Awkward marketplace phrasing in ${file}`);
+	}
 	console.log('ok marketplace — catalog, Claude plugin, and Antigravity plugin verified');
 
 	// 4. Privacy guard: ensure zero real personal/company identifiers in repo source

@@ -10,7 +10,7 @@
 		"markets": ["Europe", "North America", "LATAM", "Remote"]
 	},
 	"company": {
-		"name": "your company",
+		"name": "the hiring company",
 		"type": "product",
 		"stakeholderTitle": "Hiring Manager / Resource Manager",
 		"contractType": "Full-time employment or B2B contract",
@@ -18,7 +18,7 @@
 	},
 	"ats": {
 		"type": "generic",
-		"label": "your ATS"
+		"label": "ATS"
 	},
 	"crm": {
 		"type": "artifact",

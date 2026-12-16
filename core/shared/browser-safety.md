@@ -10,7 +10,7 @@ You are strictly forbidden from running JavaScript or JS scripts, and from inser
 
 ## Pacing & Login Boundaries
 
-- Let {{recruiter.name}} log in herself. Never bypass a login wall, paywall, CAPTCHA, or monthly search limit.
+- Let {{recruiter.name}} log in directly. Never bypass a login wall, paywall, CAPTCHA, or monthly search limit.
 - Wait at least **{{sourcing.pacingSeconds}}s** between search pages and profile loads; cap at **{{sourcing.dailyProfileCap}} profile loads/day** unless approved.
 - On any pause, CAPTCHA, "unusual activity", or restriction warning: **stop immediately**, save scratch progress, and report.
 - Never send InMails/messages, connection requests, save leads/searches, or change account settings unless explicitly asked.

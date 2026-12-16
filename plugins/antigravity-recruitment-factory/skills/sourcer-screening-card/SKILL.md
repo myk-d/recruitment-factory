@@ -5,7 +5,7 @@ description: "Score a candidate's CV, LinkedIn, review answers, or HR-call feedb
 
 # Sourcer Screening Card
 
-Evaluate candidates for your company in **English**. Read `references/scoring.md` and `references/privacy.md`; load `references/tech-glossary.md`, `references/ats.md`, and `references/communication-style.md` when validating baselines, your ATS actions, or stakeholder summaries.
+Evaluate candidates for the hiring company in **English**. Read `references/scoring.md` and `references/privacy.md`; load `references/tech-glossary.md`, `references/ats.md`, and `references/communication-style.md` when validating baselines, ATS actions, or stakeholder summaries.
 
 ## Modes (infer from input if unspecified)
 1. **Pre-call screening (default):** CV + LinkedIn + review answers vs. ICP.
@@ -23,7 +23,7 @@ Need: CV, LinkedIn (PDF/text; if link is blocked ask the recruiter to paste — 
 5. **Red flags:** Repeated short stays, multi-month overlaps, vague dates, material source contradictions, skill-list-only must-haves, unbacked/evasive answers, outdated review-question version, or 2–3 recent non-hands-on years for an IC role.
 
 ## Outputs
-- **Mode 1 (1-min read):** (1) Decision + score + your ATS recommendation (`"to clarify"` note if open items); (2) Resolved & Open; (3) Strengths (3–4 bullets) & Risks; (4) Job history table + tenure/moves/overlaps/hands-on split; (5) YoE vs. JD & baseline; (6) Source consistency; (7) Knockouts & Must-haves table (`Criterion | Status | Points | Evidence`); (8) Prioritized HR-call clarification list; (9) 1-line indicative-score note.
+- **Mode 1 (1-min read):** (1) Decision + score + ATS recommendation (`"to clarify"` note if open items); (2) Resolved & Open; (3) Strengths (3–4 bullets) & Risks; (4) Job history table + tenure/moves/overlaps/hands-on split; (5) YoE vs. JD & baseline; (6) Source consistency; (7) Knockouts & Must-haves table (`Criterion | Status | Points | Evidence`); (8) Prioritized HR-call clarification list; (9) 1-line indicative-score note.
 - **Mode 2:** (1) Factual errors in draft call notes vs. CV/LinkedIn; (2) Updated ICP table & old→new score; (3) Tactful Hiring Manager / Resource Manager summary (facts only — never auto-send); (4) Next decision needed.
 - **Mode 3:** Sorted comparison table (`Candidate | Score | Mode | Decision | Main Strength | Main Risk | Open Must-haves | Salary | Notice`), noting mixed pre/post-call modes.
 - **Optional 1-page card artifact:** Keep private, omit phone/email, never change sharing.

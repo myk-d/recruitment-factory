@@ -11,10 +11,10 @@ Pipeline covered: **Role analysis → Candidate portrait → Review questions �
    - **Database depth** — specific engines and whether basic usage or optimization/modeling is expected.
    - **AI tool requirement** — check if listed as must-have or nice-to-have.
    - **Full-stack weighting** — note whether the role leans backend-heavy, frontend-heavy, or balanced.
-2. **Seniority** — check your ATS and cross-reference against regional baselines in `references/tech-glossary.md`.
-3. **Salary range** — pull from your ATS. If missing, flag to confirm before sourcing; never estimate to candidates.
+2. **Seniority** — check ATS and cross-reference against regional baselines in `references/tech-glossary.md`.
+3. **Salary range** — pull from ATS. If missing, flag to confirm before sourcing; never estimate to candidates.
 4. **Location & format** — fully remote, hybrid, country/region restrictions, timezone overlap, `Full-time employment or B2B contract`.
-5. **Status / priority** — Urgent / High / Normal / Low from your ATS.
+5. **Status / priority** — Urgent / High / Normal / Low from ATS.
 
 ## Part 2: Building the Candidate Portrait
 
@@ -48,7 +48,7 @@ Required items (**cap: max 6 questions total, ideally 4–5**):
 ## Part 4: Three-Layer HR Interview Script
 
 ### A. Standard Opening (reuse verbatim from `references/company.md`)
-- Warm greeting + self-introduction as the recruiter, IT Recruiter / Sourcer at your company.
+- Warm greeting + self-introduction as the recruiter, IT Recruiter / Sourcer at the hiring company.
 - Official company description from `references/company.md`.
 - Full benefits and cooperation format (`Full-time employment or B2B contract`) from `references/company.md` — present all time-off benefits together as one package.
 

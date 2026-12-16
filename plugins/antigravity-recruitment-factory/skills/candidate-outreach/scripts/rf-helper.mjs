@@ -71,12 +71,27 @@ if (cmd === 'tenure') {
 	}
 	const now = new Date();
 	const nowM = now.getFullYear() * 12 + now.getMonth();
-	const jobs = JSON.parse(fs.readFileSync(args[0], 'utf8')).map((j) => {
-		const startM = parseYM(j.start, now);
-		const endM = parseYM(j.end, now);
-		const months = Math.max(1, endM - startM + 1);
-		return { employer: j.employer, title: j.title || '', start: j.start, end: j.end || 'present', startM, endM, months };
-	});
+	const rawJobs = JSON.parse(fs.readFileSync(args[0], 'utf8'))
+		.map((j) => {
+			const startM = parseYM(j.start, now);
+			const endM = parseYM(j.end, now);
+			return { employer: String(j.employer || '').trim(), title: j.title || '', start: j.start, end: j.end || 'present', startM, endM };
+		})
+		.sort((a, b) => a.startM - b.startM);
+
+	// Merge consecutive/overlapping entries for the same employer (e.g. promotions/duplicate titles on LinkedIn)
+	const jobs = [];
+	for (const j of rawJobs) {
+		const prev = jobs.find((p) => p.employer.toLowerCase() === j.employer.toLowerCase() && j.startM <= p.endM + 1);
+		if (prev) {
+			prev.endM = Math.max(prev.endM, j.endM);
+			if (j.endM >= prev.endM) prev.end = j.end;
+			if (j.title && !prev.title.includes(j.title)) prev.title = prev.title ? `${prev.title} → ${j.title}` : j.title;
+		} else {
+			jobs.push({ ...j });
+		}
+	}
+	for (const j of jobs) j.months = Math.max(1, j.endM - j.startM + 1);
 	const avgMonths = jobs.length ? Math.round((jobs.reduce((a, j) => a + j.months, 0) / jobs.length) * 10) / 10 : 0;
 	const movesLast3y = jobs.filter((j) => j.startM >= nowM - 36).length;
 	const movesLast5y = jobs.filter((j) => j.startM >= nowM - 60).length;

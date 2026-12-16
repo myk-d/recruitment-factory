@@ -10,7 +10,7 @@ You are strictly forbidden from running JavaScript or JS scripts, and from inser
 
 ## Pacing & Login Boundaries
 
-- Let the recruiter log in herself. Never bypass a login wall, paywall, CAPTCHA, or monthly search limit.
+- Let the recruiter log in directly. Never bypass a login wall, paywall, CAPTCHA, or monthly search limit.
 - Wait at least **8-10s** between search pages and profile loads; cap at **80-100 profile loads/day** unless approved.
 - On any pause, CAPTCHA, "unusual activity", or restriction warning: **stop immediately**, save scratch progress, and report.
 - Never send InMails/messages, connection requests, save leads/searches, or change account settings unless explicitly asked.

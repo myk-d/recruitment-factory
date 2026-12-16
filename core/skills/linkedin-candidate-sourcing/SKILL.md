@@ -17,10 +17,10 @@ Obey `references/browser-safety.md` and `references/privacy.md` in full. Never c
 - **Optional:** `--source` (default `{{sourcing.defaultLinkedinSource}}`), `--filters` (`name: value; ...`, apply strictly as given), `--experienceNote`, `--redFlags`.
 
 ## Workflow
-1. **Login & Init:** Let {{recruiter.name}} log in to LinkedIn herself{{#sourcing.hasSalesNav}} (and confirm `linkedin.com/sales/home` ONLY when `--source salesnav`){{/sourcing.hasSalesNav}}. *(Skip login in coordinator mode; use only the assigned `tabId`.)* Initialize {{crm.label}} (`references/crm.md`) to fetch known URLs/metadata.
+1. **Login & Init:** Let {{recruiter.name}} log in to LinkedIn directly{{#sourcing.hasSalesNav}} (and confirm `linkedin.com/sales/home` ONLY when `--source salesnav`){{/sourcing.hasSalesNav}}. *(Skip login in coordinator mode; use only the assigned `tabId`.)* Initialize {{crm.label}} (`references/crm.md`) to fetch known URLs/metadata.
 2. **Search & Paginate Slowly:**
    - Apply exact `--location` & `--filters`; confirm in the UI that every filter and exact boolean took effect.
-   - Paginate up to **{{sourcing.maxPagesPerQuery}} pages/query/cycle**; wait **≥{{sourcing.pacingSeconds}}s** between pages and profile loads; cap at **{{sourcing.dailyProfileCap}} profile loads/day**.
+   - Paginate up to **{{sourcing.maxPagesPerQuery}} pages/query/cycle**; wait at least **{{sourcing.pacingSeconds}}s** between pages and profile loads; cap at **{{sourcing.dailyProfileCap}} profile loads/day**.
    - Work in **one tab** (max 2 open). Save progress to a local scratch JSON + unchecked queue file after every profile.
    - **Immediate stop** on any pause, CAPTCHA, monthly limit, or restriction warning.
    - Track `searches`, `found`, `profilesChecked`.

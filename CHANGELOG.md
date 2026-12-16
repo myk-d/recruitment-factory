@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-16
+
+- **End-to-end dry-run polish:**
+  - Fixed `rf-helper.mjs tenure` to merge consecutive/overlapping entries at the same employer (e.g. promotions/duplicate LinkedIn titles) before computing tenure and move counts.
+  - Added first-run context guard in `role-protocol.md` so universal Marketplace plugins ask once instead of emitting placeholder company/recruiter names.
+  - Cleaned up universal Marketplace wording (neutral pronouns, clean ATS phrasing, template whitespace) and added phrasing regression checks in `test/smoke.mjs`.
+
 ## 0.4.0 — 2026-12-16
 
 - **Marketplace-ready plugin distribution:** Added `marketplace/config.json` and `npm run build:marketplace` (`rf build-marketplace`), generating:

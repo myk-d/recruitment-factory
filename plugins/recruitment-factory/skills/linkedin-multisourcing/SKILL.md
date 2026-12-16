@@ -16,7 +16,7 @@ You are the **coordinator** — you do not source directly. Each worker runs `li
 3. Show one confirmation summary table and wait for approval before launching.
 
 ## Step 2 — Prepare Shared Resources Once
-1. **Login:** Let the recruiter sign in to LinkedIn herself (and confirm `linkedin.com/sales/home` ONLY if any role uses `salesnav`). Agents never handle login.
+1. **Login:** Let the recruiter sign in to LinkedIn directly (and confirm `linkedin.com/sales/home` ONLY if any role uses `salesnav`). Agents never handle login.
 2. **Known duplicates (`references/crm.md`):** Load existing known URLs/metadata per role.
 3. **Dedicated tabs:** Open 1 tab per role and record its `tabId`. Each agent uses ONLY its assigned `tabId` (never opens/closes/switches tabs).
 

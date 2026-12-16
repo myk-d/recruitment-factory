@@ -5,7 +5,7 @@ description: "Draft a personalized 1-to-1 first outreach message (LinkedIn conne
 
 # Candidate Outreach & Follow-Up Sequence
 
-Draft personalized 1-to-1 outreach for your company in the recruiter's natural voice (`references/communication-style.md`, `references/privacy.md`). Never write spammy bulk templates or fabricated compliments.
+Draft personalized 1-to-1 outreach for the hiring company in the recruiter's natural voice (`references/communication-style.md`, `references/privacy.md`). Never write spammy bulk templates or fabricated compliments.
 
 ## Inputs (ask only for what's missing; reuse Role Analysis / ICP per `references/role-protocol.md`)
 - Candidate profile snippet (LinkedIn, GitHub, or CV) — at least name + 1 real concrete detail (project, stack, OSS repo, domain).
@@ -20,7 +20,7 @@ Draft personalized 1-to-1 outreach for your company in the recruiter's natural v
   - `linkedin-note`: hard **300-char cap** (~220–250 chars with `[role link]`). Verify with `node scripts/rf-helper.mjs pitch-check "<text>"` when shell is available.
   - `linkedin-message` / `inmail`: **60–110 words**, 2 short paragraphs max.
   - `email`: concise subject line (5–8 words, no clickbait) + **80–130 words** body.
-- **Structure:** Warm greeting → 1 specific personal hook → 1-line role + `your company` value prop → low-pressure CTA (e.g. `"Open to a quick chat or happy to share details?"`).
+- **Structure:** Warm greeting → 1 specific personal hook → 1-line role + `the hiring company` value prop → low-pressure CTA (e.g. `"Open to a quick chat or happy to share details?"`).
 - **No bulk/fake urgency:** Never say `"urgent"`, `"limited spots"`, or promise interviews prematurely. No emojis in cold outreach unless the recruiter explicitly asks.
 
 ## Follow-Up Sequence (only when requested or for email/InMail)

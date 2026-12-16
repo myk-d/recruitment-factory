@@ -25,12 +25,10 @@ Draft candidate rejections and status updates for {{company.name}} in {{recruite
 
 ## Stage & Reason Calibration
 - **CV:** warm, concise; no live contact yet. **HR call:** reference the conversation. **Tech:** acknowledge effort + weave in any real positive detail. **Final / offer lost:** warmest, emphasize close call / specific project fit. **Paused/cancelled:** lead with update, apologize, state it's internal/client-driven, keep follow-up concrete.
-- **Soft skills:** gentlest phrasing (closer match for specific team/process). **Changed requirements:** apologize explicitly. **Budget/location/notice:** neutral project constraint, not a reflection of skills.
-{{#languages.hasUkrainian}}
+- **Soft skills:** gentlest phrasing (closer match for specific team/process). **Changed requirements:** apologize explicitly. **Budget/location/notice:** neutral project constraint, not a reflection of skills.{{#languages.hasUkrainian}}
 
 ## Ukrainian Mirror
-Same 6 parts: `"Вітаю, [Ім'я]!"` / `"Привіт, [Ім'я]!"` → concrete thank-you → `"На жаль, ми вирішили не продовжувати процес далі по цій позиції."` → role-tied reason → `"Буду рада залишатися на зв'язку щодо майбутніх можливостей!"` → `"Бажаю вам успіхів у пошуку! З повагою, {{recruiter.signature.uk}}"`.
-{{/languages.hasUkrainian}}
+Same 6 parts: `"Вітаю, [Ім'я]!"` / `"Привіт, [Ім'я]!"` → concrete thank-you → `"На жаль, ми вирішили не продовжувати процес далі по цій позиції."` → role-tied reason → `"Будемо раді залишатися на зв'язку щодо майбутніх можливостей!"` → `"Бажаю вам успіхів у пошуку! З повагою, {{recruiter.signature.uk}}"`.{{/languages.hasUkrainian}}
 
 ## Output
 Return ready-to-send message(s) with zero unfilled placeholders and no meta-commentary. Label each candidate separately when drafting multiple. Never send automatically.

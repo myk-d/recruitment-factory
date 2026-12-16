@@ -5,7 +5,7 @@ description: "Draft warm, tactful candidate rejection or status-update messages 
 
 # Candidate Rejection & Status-Update Messages
 
-Draft candidate rejections and status updates for your company in the recruiter's voice (`references/communication-style.md`, `references/privacy.md`). Supported languages: **English, Ukrainian**.
+Draft candidate rejections and status updates for the hiring company in the recruiter's voice (`references/communication-style.md`, `references/privacy.md`). Supported languages: **English, Ukrainian**.
 
 ## Required Inputs (ask only for what's missing)
 1. Candidate's first name & role title.
@@ -27,10 +27,8 @@ Draft candidate rejections and status updates for your company in the recruiter'
 - **CV:** warm, concise; no live contact yet. **HR call:** reference the conversation. **Tech:** acknowledge effort + weave in any real positive detail. **Final / offer lost:** warmest, emphasize close call / specific project fit. **Paused/cancelled:** lead with update, apologize, state it's internal/client-driven, keep follow-up concrete.
 - **Soft skills:** gentlest phrasing (closer match for specific team/process). **Changed requirements:** apologize explicitly. **Budget/location/notice:** neutral project constraint, not a reflection of skills.
 
-
 ## Ukrainian Mirror
-Same 6 parts: `"Вітаю, [Ім'я]!"` / `"Привіт, [Ім'я]!"` → concrete thank-you → `"На жаль, ми вирішили не продовжувати процес далі по цій позиції."` → role-tied reason → `"Буду рада залишатися на зв'язку щодо майбутніх можливостей!"` → `"Бажаю вам успіхів у пошуку! З повагою, [Ваше ім'я]"`.
-
+Same 6 parts: `"Вітаю, [Ім'я]!"` / `"Привіт, [Ім'я]!"` → concrete thank-you → `"На жаль, ми вирішили не продовжувати процес далі по цій позиції."` → role-tied reason → `"Будемо раді залишатися на зв'язку щодо майбутніх можливостей!"` → `"Бажаю вам успіхів у пошуку! З повагою, [Ваше ім'я]"`.
 
 ## Output
 Return ready-to-send message(s) with zero unfilled placeholders and no meta-commentary. Label each candidate separately when drafting multiple. Never send automatically.

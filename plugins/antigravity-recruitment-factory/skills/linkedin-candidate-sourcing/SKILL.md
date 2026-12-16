@@ -17,10 +17,10 @@ Obey `references/browser-safety.md` and `references/privacy.md` in full. Never c
 - **Optional:** `--source` (default `linkedin`), `--filters` (`name: value; ...`, apply strictly as given), `--experienceNote`, `--redFlags`.
 
 ## Workflow
-1. **Login & Init:** Let the recruiter log in to LinkedIn herself (and confirm `linkedin.com/sales/home` ONLY when `--source salesnav`). *(Skip login in coordinator mode; use only the assigned `tabId`.)* Initialize Role Sourcing Artifact (`references/crm.md`) to fetch known URLs/metadata.
+1. **Login & Init:** Let the recruiter log in to LinkedIn directly (and confirm `linkedin.com/sales/home` ONLY when `--source salesnav`). *(Skip login in coordinator mode; use only the assigned `tabId`.)* Initialize Role Sourcing Artifact (`references/crm.md`) to fetch known URLs/metadata.
 2. **Search & Paginate Slowly:**
    - Apply exact `--location` & `--filters`; confirm in the UI that every filter and exact boolean took effect.
-   - Paginate up to **10 pages/query/cycle**; wait **≥8-10s** between pages and profile loads; cap at **80-100 profile loads/day**.
+   - Paginate up to **10 pages/query/cycle**; wait at least **8-10s** between pages and profile loads; cap at **80-100 profile loads/day**.
    - Work in **one tab** (max 2 open). Save progress to a local scratch JSON + unchecked queue file after every profile.
    - **Immediate stop** on any pause, CAPTCHA, monthly limit, or restriction warning.
    - Track `searches`, `found`, `profilesChecked`.

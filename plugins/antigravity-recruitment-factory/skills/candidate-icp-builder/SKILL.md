@@ -5,12 +5,12 @@ description: "Build a weighted ICP matrix (must/nice/red flags), knockouts, Hiri
 
 # Candidate ICP Builder
 
-Build a structured **ICP matrix** for your company (product — clarify via Hiring Manager / Resource Manager).
+Build a structured **ICP matrix** for the hiring company (product — clarify via Hiring Manager / Resource Manager).
 
 Load `references/role-protocol.md` and `references/scoring.md`; read `references/tech-glossary.md` and `references/ats.md` when validating baselines or missing metadata.
 
 ## Inputs & Reuse
-- Required: JD text. Optional: location, `Full-time employment or B2B contract`, budget, Hiring Manager / Resource Manager/your ATS notes. Mark anything missing `"unknown / to clarify"` — never invent.
+- Required: JD text. Optional: location, `Full-time employment or B2B contract`, budget, Hiring Manager / Resource Manager/ATS notes. Mark anything missing `"unknown / to clarify"` — never invent.
 - **Reuse existing work:** If a Role Analysis / Portrait already exists, inherit its requirements, baselines, and budget; focus only on what's new (weighted matrix, market research, questions, arguments). Flag JD vs. analysis discrepancies under Risks.
 
 ## Output Structure
