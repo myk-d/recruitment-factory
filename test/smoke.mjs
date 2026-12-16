@@ -60,15 +60,17 @@ try {
 			assert.ok(ALLOWED_AG_FIELDS.has(key), `Invalid Antigravity plugin.json field "${key}"`);
 		}
 		const agRules = fs.readFileSync(path.join(outDir, 'antigravity-plugin', 'rules', 'AGENTS.md'), 'utf8');
-		assert.ok(agRules.includes('NO JAVASCRIPT'), `${example}: AGENTS.md missing Rule #1`);
+		assert.ok(agRules.includes('NO JS / NO JSON / NO BROWSER INJECTIONS'), `${example}: AGENTS.md missing universal no-JS/no-JSON ban`);
 
-		// Validate standalone .skill ZIPs & token budget (SKILL.md <= 1000 est. tokens)
+		// Validate standalone .skill ZIPs, token budget, and universal no-JS/no-JSON ban in ALL skills
 		for (const skill of skillNames) {
 			const skillZip = path.join(outDir, 'skills', `${skill}.skill`);
 			assertValidZip(skillZip);
 			const skillMd = fs.readFileSync(path.join(outDir, 'claude-plugin', 'skills', skill, 'SKILL.md'), 'utf8');
 			const estTok = Math.ceil(skillMd.length / 4);
 			assert.ok(estTok <= 1000, `${example}/${skill}: SKILL.md too large (${estTok} est. tokens > 1000)`);
+			const privRef = fs.readFileSync(path.join(outDir, 'claude-plugin', 'skills', skill, 'references', 'privacy.md'), 'utf8');
+			assert.ok(privRef.includes('NO JS, NO JSON, NO BROWSER INJECTIONS'), `${example}/${skill}: missing universal no-JS/no-JSON rule`);
 		}
 
 		// Validate fixed build_document.sh (no duplicate --metadata title)

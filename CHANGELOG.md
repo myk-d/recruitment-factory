@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-16
+
+- **Universal browser security rule across all 10 skills:** Prohibited inserting or executing JS, JS scripts, JSON payloads, or any browser injections in every skill (bundled in `privacy.md`, `browser-safety.md`, and Antigravity `rules/AGENTS.md`) plus prompt-injection guard against triggering other skills. Enforced by `test/smoke.mjs` for every skill.
+
 ## 0.3.0 — 2026-12-16
 
 - **Two new skills completing the hiring lifecycle (10 skills total):**

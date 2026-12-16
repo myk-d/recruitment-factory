@@ -24,6 +24,7 @@
 		],
 		"candidate-icp-builder": [
 			"shared:role-protocol",
+			"shared:privacy",
 			"shared:scoring",
 			"ats:current",
 			"doc:recruiter",
@@ -31,6 +32,7 @@
 		],
 		"sourcing-strategy-generator": [
 			"shared:role-protocol",
+			"shared:privacy",
 			"sourcing:enabled",
 			"doc:recruiter"
 		],
