@@ -165,14 +165,20 @@ try {
 	assert.equal(lines[1].url, 'https://www.linkedin.com/in/taras-demo/', 'locale suffix must be stripped');
 	console.log('ok rf-helper — pitch-check, dedupe, tenure (incl. same-employer merge), artifact');
 
-	// 2c. Verify local dashboard server (/api/state + POST /api/candidate preserves found date)
-	const { server, port } = await startDashboard({ rootDir: tmpBase, port: 0, quiet: true });
+	// 2c. Verify local dashboard server (/api/state, /api/candidate, /api/profile auto-setup & /api/download/plugin)
+	const tmpProfileDir = path.join(tmpBase, 'rf-profile');
+	const { server, port } = await startDashboard({ rootDir: tmpBase, profileDir: tmpProfileDir, port: 0, quiet: true });
 	try {
+		const prof0 = await (await fetch(`http://127.0.0.1:${port}/api/profile`)).json();
+		assert.equal(prof0.configured, false, 'fresh profileDir must report configured=false');
+
 		const stateRes = await fetch(`http://127.0.0.1:${port}/api/state`);
 		assert.equal(stateRes.status, 200);
 		const state = await stateRes.json();
+		assert.equal(state.configured, false);
 		assert.equal(state.summary.roles, 1);
 		assert.equal(state.summary.total, 2);
+
 		const updRes = await fetch(`http://127.0.0.1:${port}/api/candidate`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
@@ -184,7 +190,35 @@ try {
 		assert.equal(upd.candidate.status, 'hr-call');
 		assert.equal(upd.candidate.fav, true);
 		assert.equal(upd.candidate.found, '2026-12-10', 'dashboard update must preserve original found date');
-		console.log('ok dashboard — /api/state & /api/candidate verified');
+
+		// Save profile via setup form API and download built .plugin
+		const saveRes = await fetch(`http://127.0.0.1:${port}/api/profile`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({
+				recruiterName: 'Dana',
+				companyName: 'Orbit Systems',
+				companyType: 'product',
+				atsType: 'greenhouse',
+				crmType: 'artifact',
+				defaultLinkedinSource: 'linkedin',
+				channels: ['linkedin-free', 'github'],
+				candidateLanguages: ['English'],
+				companyDoc: '# About Orbit Systems\nRemote-first engineering team.',
+			}),
+		});
+		assert.equal(saveRes.status, 200);
+		const saved = await saveRes.json();
+		assert.equal(saved.ok, true);
+		assert.equal(saved.state.configured, true);
+		assert.equal(saved.built.skills, 10);
+
+		const dlRes = await fetch(`http://127.0.0.1:${port}/api/download/plugin`);
+		assert.equal(dlRes.status, 200);
+		const zipBuf = Buffer.from(await dlRes.arrayBuffer());
+		assert.equal(zipBuf.readUInt32LE(0), 0x04034b50, 'downloaded .plugin must be a valid PKZIP');
+		fs.rmSync(saved.built.outDir, { recursive: true, force: true });
+		console.log('ok dashboard — /api/state, /api/candidate, /api/profile & .plugin download verified');
 	} finally {
 		await new Promise((r) => server.close(r));
 	}

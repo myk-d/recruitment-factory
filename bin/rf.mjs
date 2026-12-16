@@ -4,9 +4,16 @@
 // No dependencies. Node >= 18. Works on Linux, macOS and Windows.
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { writeZipFile } from './zip.mjs';
 import { startDashboard, DEFAULT_PORT } from './dashboard.mjs';
+
+function openBrowser(url) {
+	const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
+	const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+	spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+}
 
 const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = JSON.parse(fs.readFileSync(path.join(HOME, 'package.json'), 'utf8')).version;
@@ -540,7 +547,8 @@ if (isMain) {
 Usage:
   rf build [profile-dir|config.json] [--target claude-plugin,antigravity-plugin,skill-zip] [--out <dir>]
   rf build-marketplace
-  rf dashboard [roles-dir] [--port ${DEFAULT_PORT}]
+  rf dashboard [roles-dir] [--port ${DEFAULT_PORT}] [--open]
+  rf setup [roles-dir] [--port ${DEFAULT_PORT}] [--open]
   rf doctor [profile-dir|config.json]
   rf init <dir> [--from outsourcing-agency|product-company]
   rf list`);
@@ -551,8 +559,11 @@ Usage:
 		cmdBuild(pos[1], { targets, out: flags.out });
 	} else if (cmd === 'build-marketplace') {
 		cmdBuildMarketplace();
-	} else if (cmd === 'dashboard') {
-		startDashboard({ rootDir: pos[1] || process.cwd(), port: flags.port ? Number(flags.port) : DEFAULT_PORT });
+	} else if (cmd === 'dashboard' || cmd === 'setup') {
+		startDashboard({ rootDir: pos[1] || process.cwd(), port: flags.port ? Number(flags.port) : DEFAULT_PORT }).then(({ port }) => {
+			const url = `http://127.0.0.1:${port}${cmd === 'setup' ? '/setup' : ''}`;
+			if (flags.open || cmd === 'setup') openBrowser(url);
+		});
 	} else if (cmd === 'doctor') {
 		cmdDoctor(pos[1]);
 	} else if (cmd === 'init') {

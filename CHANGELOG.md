@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-16
+
+- **Visual Profile & `.plugin` Builder (`rf setup` / auto-launched in `rf dashboard`):**
+  - When `.rf/config.json` is missing, opening `rf dashboard` automatically launches the Setup form so recruiters can fill in their name, company, benefits, ATS, CRM, and LinkedIn/Sales Navigator settings without editing JSON.
+  - One-click **Save Profile & Build `.plugin`** writes `.rf/config.json` + `.rf/docs/*.md` locally (gitignored), compiles all 3 targets, and serves a direct **Download `<name>.plugin`** link in the browser.
+  - Added `--open` flag to `rf dashboard` and standalone `rf setup` command.
+
 ## 0.6.0 — 2026-12-16
 
 - **Local Roles Dashboard (`rf dashboard [roles-dir] [--port 4337]`):**

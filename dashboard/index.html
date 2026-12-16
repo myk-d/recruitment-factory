@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recruitment Factory — Roles Dashboard</title>
+<title>Recruitment Factory — Dashboard & Plugin Builder</title>
 <style>
 :root{--bg:#fafaf8;--fg:#1f2328;--mut:#6b7280;--line:#e5e7eb;--card:#fff;--m:#15803d;--mbg:#dcfce7;--b:#b45309;--bbg:#fef3c7;--n:#6b7280;--nbg:#f1f5f9;--acc:#2563eb}
 @media(prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e8eb;--mut:#9aa3ad;--line:#2d3238;--card:#1e2125;--m:#86efac;--mbg:#14391f;--b:#fcd34d;--bbg:#3b2f0e;--n:#aab4c0;--nbg:#262b31;--acc:#7aa7ff}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-header{padding:20px 24px 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:20px}.sub{color:var(--mut);font-size:13px}
-.refresh{margin-left:auto;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
-.stats{display:flex;gap:10px;flex-wrap:wrap;padding:8px 24px}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card)}
+h1{margin:0;font-size:18px}.sub{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;margin-left:12px}
+.tabs button,.refresh{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.refresh{margin-left:auto}
+.stats{display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px 8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:110px}
 .stat b{display:block;font-size:20px}.stat span{color:var(--mut);font-size:12px}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:10px 24px}
@@ -21,7 +24,7 @@ h1{margin:0;font-size:20px}.sub{color:var(--mut);font-size:13px}
 .rmeta{font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .rnums{display:flex;gap:8px;font-size:12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px 8px;align-items:center}
-input,select,textarea{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+input,select,textarea{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 input[type="search"]{min-width:240px}
 .chips button{font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer}
 .chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -38,43 +41,186 @@ tr.row{cursor:pointer}tr.row:hover td{background:var(--nbg)}
 tr.det td{background:var(--nbg);white-space:pre-wrap}
 .edit{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .edit textarea{width:100%;min-height:54px;margin-top:6px}
-.btn{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.btn{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sec{background:var(--card);color:var(--fg);border-color:var(--line)}
 .star{cursor:pointer;font-size:16px;user-select:none}
 a{color:var(--acc)}
 .empty{padding:32px 24px;color:var(--mut)}
+.setup{max-width:860px;margin:20px auto;padding:0 24px 48px}
+.banner{background:var(--bbg);color:var(--b);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+.okbanner{background:var(--mbg);color:var(--m);padding:12px 16px;border-radius:8px;margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%}
+.field textarea{min-height:84px;resize:vertical}
+.checks{display:flex;gap:14px;flex-wrap:wrap;padding-top:4px}
+.checks label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)}
 </style>
 </head>
 <body>
 <header>
   <h1>Recruitment Factory</h1>
+  <div class="tabs">
+    <button id="t-roles" class="on">Roles Board</button>
+    <button id="t-setup">Profile &amp; .plugin Builder</button>
+  </div>
   <span class="sub" id="root"></span>
   <button class="refresh" id="refresh">Refresh</button>
 </header>
-<div class="stats" id="stats"></div>
-<div class="roles" id="roles"></div>
-<div id="detail" style="display:none">
-  <div class="bar">
-    <strong id="rtitle"></strong>
-    <div class="chips" id="chips"></div>
-    <input type="search" id="q" placeholder="Search: name, stack, location, notes...">
-    <select id="sort"><option value="found">Newest first</option><option value="name">By name</option><option value="cls">By class</option></select>
-    <label><input type="checkbox" id="fav"> favorites</label>
-    <span class="cnt" id="cnt"></span>
+
+<section id="view-roles">
+  <div class="stats" id="stats"></div>
+  <div class="roles" id="roles"></div>
+  <div id="detail" style="display:none">
+    <div class="bar">
+      <strong id="rtitle"></strong>
+      <div class="chips" id="chips"></div>
+      <input type="search" id="q" placeholder="Search: name, stack, location, notes...">
+      <select id="sort"><option value="found">Newest first</option><option value="name">By name</option><option value="cls">By class</option></select>
+      <label><input type="checkbox" id="fav"> favorites</label>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr><th>★</th><th>Candidate</th><th>Class</th><th>Location</th><th>Stack</th><th>Found</th><th>Status</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
   </div>
-  <div class="wrap"><table>
-    <thead><tr><th>★</th><th>Candidate</th><th>Class</th><th>Location</th><th>Stack</th><th>Found</th><th>Status</th></tr></thead>
-    <tbody id="tb"></tbody>
-  </table></div>
-</div>
-<div class="empty" id="empty" style="display:none">No role artifacts found yet. Run <code>rf-helper.mjs artifact &lt;dir&gt;</code> or a sourcing skill to create one.</div>
+  <div class="empty" id="empty" style="display:none">No role artifacts found yet. Run a sourcing skill or <code>rf-helper.mjs artifact &lt;dir&gt;</code> to create one.</div>
+</section>
+
+<section id="view-setup" class="setup" style="display:none">
+  <div id="first-run-banner" class="banner" style="display:none">
+    No local profile found yet (<code>.rf/config.json</code>). Fill in your details below once to save your local profile (kept out of git) and build your custom <code>.plugin</code>.
+  </div>
+  <form id="profile-form">
+    <div class="card">
+      <h3>1. Recruiter</h3>
+      <div class="grid">
+        <div class="field"><label>Your Name *</label><input name="recruiterName" required placeholder="e.g. Olena"></div>
+        <div class="field"><label>Role Title</label><input name="recruiterRole" placeholder="Senior IT Recruiter"></div>
+        <div class="field"><label>Signature (EN)</label><input name="signatureEn" placeholder="Olena"></div>
+        <div class="field"><label>Signature (UA)</label><input name="signatureUk" placeholder="Олена"></div>
+        <div class="field" style="grid-column:1/-1"><label>Target Markets (comma-separated)</label><input name="markets" placeholder="Ukraine, Eastern Europe, LATAM"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. Company</h3>
+      <div class="grid">
+        <div class="field"><label>Company Name *</label><input name="companyName" required placeholder="e.g. Northstar Dev"></div>
+        <div class="field"><label>Model</label><select name="companyType"><option value="outsourcing">IT Outsourcing / Agency</option><option value="product">Product Company</option></select></div>
+        <div class="field"><label>Stakeholder Title</label><input name="stakeholderTitle" placeholder="Resource Manager or Hiring Manager"></div>
+        <div class="field"><label>Contract / Format</label><input name="contractType" placeholder="B2B (sole proprietor) or Full-time"></div>
+        <div class="field"><label>HQ / Location</label><input name="hq" placeholder="e.g. Warsaw / Remote"></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label>Company Description &amp; Benefits (saved to <code>.rf/docs/company.md</code>)</label><textarea name="companyDoc" placeholder="Approved company description, paid vacation/sick/holiday days, contract notes..."></textarea></div>
+    </div>
+
+    <div class="card">
+      <h3>3. ATS, Candidate Storage &amp; Sourcing Channels</h3>
+      <div class="grid">
+        <div class="field"><label>ATS</label><select name="atsType" id="atsType"></select></div>
+        <div class="field"><label>ATS Custom Label (optional)</label><input name="atsLabel" placeholder="e.g. PeopleForce"></div>
+        <div class="field"><label>Candidate Storage (CRM)</label><select name="crmType" id="crmType"></select></div>
+        <div class="field"><label>Default LinkedIn Search</label><select name="defaultLinkedinSource"><option value="linkedin">Regular LinkedIn Search</option><option value="salesnav">LinkedIn Sales Navigator</option></select></div>
+        <div class="field crm-api" style="display:none"><label>CRM REST API Base URL</label><input name="crmBaseUrl" placeholder="https://crm.example.com/api"></div>
+        <div class="field crm-api" style="display:none"><label>CRM API Token File Path</label><input name="crmTokenFile" placeholder="~/.config/my-crm/api-key"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Enabled Sourcing Channels</label>
+        <div class="checks" id="channels-box"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Candidate Message Languages</label>
+        <div class="checks">
+          <label><input type="checkbox" name="lang" value="English" checked> English</label>
+          <label><input type="checkbox" name="lang" value="Ukrainian" checked> Ukrainian</label>
+        </div>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:600">4. Optional: Communication Style &amp; Tech Baselines</summary>
+      <div class="field" style="margin-top:12px"><label>Communication Style (<code>.rf/docs/communication-style.md</code>)</label><textarea name="styleDoc" placeholder="Warm, concise, human tone..."></textarea></div>
+      <div class="field" style="margin-top:12px"><label>Tech Glossary &amp; Seniority Baselines (<code>.rf/docs/tech-glossary.md</code>)</label><textarea name="glossaryDoc" placeholder="Regional years of experience baselines, common stacks..."></textarea></div>
+    </details>
+
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="submit" class="btn" id="save-btn">Save Profile &amp; Build .plugin</button>
+      <span id="save-msg" class="sub"></span>
+    </div>
+    <div id="build-result" class="okbanner" style="display:none"></div>
+  </form>
+</section>
+
 <script>
 const LBL={MATCH:'MATCH',BORDERLINE:'BORDERLINE','—':'Unrated'};
 const STATUSES=['','contacted','replied','hr-call','tech','offer','hold','rejected'];
-let STATE=null,ACTIVE=null,CLS='all';
+let STATE=null,PROFILE=null,ACTIVE=null,CLS='all',VIEW='roles';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-async function load(){
+function setView(v){
+  VIEW=v;
+  $('view-roles').style.display=v==='roles'?'block':'none';
+  $('view-setup').style.display=v==='setup'?'block':'none';
+  $('t-roles').classList.toggle('on',v==='roles');
+  $('t-setup').classList.toggle('on',v==='setup');
+}
+
+function toggleCrmApi(){
+  const show=$('crmType').value==='rest-api';
+  document.querySelectorAll('.crm-api').forEach(el=>el.style.display=show?'block':'none');
+}
+
+function showBuildResult(builtPlugin){
+  const el=$('build-result');
+  if(!builtPlugin){el.style.display='none';return}
+  el.style.display='flex';
+  el.innerHTML=`<span>Ready: <b>${esc(builtPlugin.name)}</b> (Antigravity folder: <code>${esc(builtPlugin.antigravityDir)}</code>)</span><a class="btn" href="/api/download/plugin">Download ${esc(builtPlugin.name)}</a>`;
+}
+
+async function loadProfile(autoSwitch=false){
+  const res=await fetch('/api/profile');
+  PROFILE=await res.json();
+  $('atsType').innerHTML=PROFILE.options.ats.map(a=>`<option value="${a}">${a}</option>`).join('');
+  $('crmType').innerHTML=PROFILE.options.crm.map(a=>`<option value="${a}">${a}</option>`).join('');
+  const c=PROFILE.config||{};
+  const chs=c.sourcing?.channels||['linkedin-free','github','google-xray'];
+  $('channels-box').innerHTML=PROFILE.options.sourcing.map(ch=>`<label><input type="checkbox" name="channel" value="${ch}" ${chs.includes(ch)?'checked':''}> ${ch}</label>`).join('');
+
+  const f=$('profile-form');
+  f.recruiterName.value=c.recruiter?.name||'';
+  f.recruiterRole.value=c.recruiter?.role||'Senior IT Recruiter';
+  f.signatureEn.value=c.recruiter?.signature?.en||'';
+  f.signatureUk.value=c.recruiter?.signature?.uk||'';
+  f.markets.value=(c.recruiter?.markets||[]).join(', ');
+  f.companyName.value=c.company?.name||'';
+  f.companyType.value=c.company?.type||'outsourcing';
+  f.stakeholderTitle.value=c.company?.stakeholderTitle||'';
+  f.contractType.value=c.company?.contractType||'';
+  f.hq.value=c.company?.hq||'';
+  f.atsType.value=c.ats?.type||'peopleforce';
+  f.atsLabel.value=c.ats?.label||'';
+  f.crmType.value=c.crm?.type||'artifact';
+  f.crmBaseUrl.value=c.crm?.baseUrl||'';
+  f.crmTokenFile.value=c.crm?.tokenFile||'';
+  f.defaultLinkedinSource.value=c.sourcing?.defaultLinkedinSource||'linkedin';
+  f.companyDoc.value=PROFILE.docs?.company||'';
+  f.styleDoc.value=PROFILE.docs?.communicationStyle||'';
+  f.glossaryDoc.value=PROFILE.docs?.techGlossary||'';
+  if(c.languages?.candidate){
+    f.querySelectorAll('input[name="lang"]').forEach(cb=>cb.checked=c.languages.candidate.includes(cb.value));
+  }
+  toggleCrmApi();
+  $('first-run-banner').style.display=PROFILE.configured?'none':'block';
+  showBuildResult(PROFILE.builtPlugin);
+  if(autoSwitch && (!PROFILE.configured || location.pathname==='/setup' || location.hash==='#setup')) setView('setup');
+}
+
+async function loadState(){
   const res=await fetch('/api/state');
   STATE=await res.json();
   $('root').textContent=STATE.rootDir;
@@ -122,13 +268,54 @@ function renderTable(){
 
 async function saveCandidate(id,patch){
   await fetch('/api/candidate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:ACTIVE,id,...patch})});
-  await load();
+  await loadState();
 }
 
+$('t-roles').addEventListener('click',()=>setView('roles'));
+$('t-setup').addEventListener('click',()=>setView('setup'));
+$('crmType').addEventListener('change',toggleCrmApi);
 $('roles').addEventListener('click',e=>{const c=e.target.closest('.rcard');if(!c)return;ACTIVE=c.dataset.slug;CLS='all';renderRoles();renderTable()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CLS=b.dataset.k;renderTable()});
 ['q','sort','fav'].forEach(i=>$(i).addEventListener('input',renderTable));
-$('refresh').addEventListener('click',load);
+$('refresh').addEventListener('click',()=>{loadState();loadProfile(false)});
+
+$('profile-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target;
+  $('save-msg').textContent='Building plugin...';
+  const payload={
+    recruiterName:f.recruiterName.value,
+    recruiterRole:f.recruiterRole.value,
+    signatureEn:f.signatureEn.value,
+    signatureUk:f.signatureUk.value,
+    markets:f.markets.value,
+    companyName:f.companyName.value,
+    companyType:f.companyType.value,
+    stakeholderTitle:f.stakeholderTitle.value,
+    contractType:f.contractType.value,
+    hq:f.hq.value,
+    atsType:f.atsType.value,
+    atsLabel:f.atsLabel.value,
+    crmType:f.crmType.value,
+    crmBaseUrl:f.crmBaseUrl.value,
+    crmTokenFile:f.crmTokenFile.value,
+    defaultLinkedinSource:f.defaultLinkedinSource.value,
+    channels:[...f.querySelectorAll('input[name="channel"]:checked')].map(x=>x.value),
+    candidateLanguages:[...f.querySelectorAll('input[name="lang"]:checked')].map(x=>x.value),
+    companyDoc:f.companyDoc.value,
+    styleDoc:f.styleDoc.value,
+    glossaryDoc:f.glossaryDoc.value,
+  };
+  const res=await fetch('/api/profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+  const data=await res.json();
+  if(data.ok){
+    $('save-msg').textContent=`Saved & built ${data.built.skills} skills!`;
+    $('first-run-banner').style.display='none';
+    showBuildResult(data.state.builtPlugin);
+  }else{
+    $('save-msg').textContent='Error: '+(data.error||'failed');
+  }
+});
 
 $('tb').addEventListener('click',async e=>{
   const star=e.target.closest('[data-fav]');
@@ -151,7 +338,7 @@ $('tb').addEventListener('click',async e=>{
   tr.after(d);
 });
 
-load();
+Promise.all([loadState(),loadProfile(true)]);
 </script>
 </body>
 </html>
