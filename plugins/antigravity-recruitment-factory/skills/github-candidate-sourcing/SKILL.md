@@ -24,7 +24,6 @@ Reuse stack/location from Role Analysis or ICP (`references/role-protocol.md`). 
 - Use **only** data publicly listed on the GitHub profile — **never** mine emails from git commit history or metadata.
 - Never guess cross-platform identity without an explicit profile link. Mark ambiguous profiles `unverified`. No bulk messaging.
 
-## Output
-Table: `| Name / login | Profile link | Location | Main stack | Last active | Fit | Short note (1–2 plain sentences) |`
-
-Follow with: exact search queries used, pool gaps, and offered next steps (widen search, save to Role Sourcing Artifact, or hand off to `candidate-outreach` for warm 1-to-1 messages).
+## Output (Always Produce/Update Role Artifact)
+1. **Create or additively update the role's interactive artifact** (`index.html` + `candidates.jsonl` via `node scripts/rf-helper.mjs artifact <dir> --title "..." --label "..." --add <new.json>` or `references/crm.md`): map `Strong` → `MATCH`, `Possible` → `BORDERLINE`, set `found: YYYY-MM-DD` for newly found candidates, and never overwrite existing candidates' original `found` dates or recruiter fields.
+2. Also show a compact summary table in chat (`| Name / login | Profile link | Location | Main stack | Last active | Fit | Found | Short note |`), exact search queries used, pool gaps, and offered next steps (widen search or hand off to `candidate-outreach` for warm 1-to-1 messages).

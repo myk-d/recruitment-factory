@@ -1,7 +1,7 @@
 {
   "name": "recruitment-factory",
   "displayName": "Recruitment Factory",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "End-to-end IT recruiting & sourcing plugin: role analysis + LinkedIn pitch, weighted ICP, boolean ladders, safe LinkedIn & GitHub sourcing, outreach, screening cards, interview follow-ups, and rejections.",
   "suggestedPrompts": [
     "Analyze this JD and draft a <=300-char LinkedIn pitch + HR script",

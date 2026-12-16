@@ -49,14 +49,16 @@
 			"shared:browser-safety",
 			"shared:privacy",
 			"crm:current",
-			"sourcing:linkedin"
+			"sourcing:linkedin",
+			"script:rf-helper"
 		],
 		"github-candidate-sourcing": [
 			"shared:role-protocol",
 			"shared:privacy",
 			"crm:current",
 			"sourcing:github",
-			"doc:communicationStyle"
+			"doc:communicationStyle",
+			"script:rf-helper"
 		],
 		"candidate-outreach": [
 			"shared:role-protocol",

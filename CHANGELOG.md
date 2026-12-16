@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-12-16
+
+- **Mandatory interactive role artifact for every sourcing run (`index.html` + `candidates.jsonl`):**
+  - Added deterministic `rf-helper.mjs artifact` subcommand that creates or additively updates per-role `index.html` + `candidates.jsonl` artifacts (light/dark UI, stats cards, MATCH/BORDERLINE chips, search, sort by `found` date, expandable notes).
+  - Deduplicates by normalized canonical URL/slug, strips locale suffixes (`/uk/`, `/en/`), rejects `/sales/lead/` URLs, preserves existing candidates' original `found` dates and recruiter-owned fields (`status`, `fav`, `rec`), and stamps newly discovered candidates with `found: YYYY-MM-DD`.
+  - Updated `adapters/crm/artifact.md`, `linkedin-candidate-sourcing`, `linkedin-multisourcing`, and `github-candidate-sourcing` so every search always creates or updates the role's artifact.
+
 ## 0.4.2 — 2026-12-16
 
 - **Live-tested LinkedIn UI improvements** (`adapters/sourcing/linkedin-free.md` & `linkedin-candidate-sourcing`):

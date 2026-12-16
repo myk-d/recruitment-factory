@@ -1,12 +1,24 @@
-# Candidate CRM Adapter: Private Role Artifact
+# Candidate Storage: Interactive Role Artifact (`index.html` + `candidates.jsonl`)
 
-Verified candidates are stored in one private artifact per role (titled for the role and location, e.g. `Senior Platform Engineer – Poland`).
+Every sourcing run **always** produces or updates one private interactive artifact per role (titled `<Role> — <Location>`).
 
-## Structure & Rules
+## Structure (2 files)
 
-1. **Header & stats cards:** Title, subtitle (criteria label + what full match and borderline mean + search history of queries/filters used), and cumulative stats cards (`searches`, `found`, `profilesChecked`, `verified`).
-2. **Table columns:** Permanent numeric `ID` (starting at 1), `Date Found` (`DD/MM/YYYY`), `Full Name`, `Title` (clean headline), `LinkedIn Profile` (standard `https://www.linkedin.com/in/<slug>/` only, never `/sales/lead/`), `Match` (`full` or `borderline`), `Evidence / Screening Notes`, `Connected` (leave blank), `Status` (leave blank).
-3. **Strictly additive:** Re-read the live artifact right before writing so manual edits by the recruiter are preserved. Never delete, edit, reorder, or renumber existing rows, and never reset cumulative stats.
-4. **Deduplication:** Normalize existing LinkedIn URLs (lowercase, no query string, no trailing slash, no locale suffix) and skip already-present profiles before opening `/details/` pages, then dedupe once more before publishing.
-5. **Privacy:** Keep the artifact private. Never change sharing settings. Do not include candidate phone numbers or personal emails.
-6. **Read-back check:** After publishing, confirm stats match, `new rows = old + added`, IDs are contiguous, no duplicate URLs, no `/sales/lead/` links, and existing rows are untouched.
+1. **`candidates.jsonl`** — one JSON object per line (strictly additive):
+   ```json
+   {"id":"<slug>","name":"...","url":"https://www.linkedin.com/in/<slug>/","headline":"...","loc":"...","stack":["node","typescript","aws"],"cls":"MATCH","notes":"...","status":"","fav":null,"found":"YYYY-MM-DD","rec":null}
+   ```
+   - `cls`: `"MATCH"` (full match), `"BORDERLINE"`, or `"—"` (unrated).
+   - `found`: date the candidate was first added (`YYYY-MM-DD`). **Never overwrite an existing candidate's `found` date** on later runs!
+   - `status`, `fav`, `rec`: recruiter-owned fields — leave empty/null on creation and **never overwrite** on updates.
+2. **`index.html`** — lightweight light/dark interactive viewer reading `candidates.jsonl` with:
+   - Role header, role label, and last updated date.
+   - Stats cards (`Total`, `MATCH`, `BORDERLINE`, `Unrated`).
+   - Class filter chips, search box (name/headline/location/stack/notes), sort (`Newest first` by `found` date, `By name`, `By class`), and `favorites only`.
+   - Clickable rows expanding full screening `notes`, recruiter `rec` notes, and direct canonical profile link.
+
+## Creating or Updating an Artifact
+
+- **When shell is available:** run `node scripts/rf-helper.mjs artifact <artifact-dir> --title "<Role — Location>" --label "<role-slug>" --add <new-candidates.json>`. It automatically reads any existing `candidates.jsonl`, deduplicates by normalized URL/slug (rejecting `/sales/lead/` links), appends ONLY new candidates with today's `found` date, preserves all existing rows/dates/recruiter fields, and refreshes `index.html`.
+- **When running in Claude artifacts without shell:** check whether an artifact already exists for this role; if yes, **update it additively** (keep every existing row and its original `found` date untouched, append new candidates with today's `found: YYYY-MM-DD`, update stats cards and updated date).
+- **Privacy:** Keep artifacts private; never change sharing; never include phone numbers or personal email addresses.

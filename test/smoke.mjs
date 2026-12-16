@@ -125,7 +125,44 @@ try {
 	assert.equal(tenureRes.jobs[0].months, 30);
 	assert.equal(tenureRes.overlaps.length, 1);
 	assert.equal(tenureRes.overlaps[0].months, 8);
-	console.log('ok rf-helper — pitch-check, dedupe, tenure (incl. same-employer merge)');
+
+	// Test incremental role artifact creation & date-preserving update
+	const artDir = path.join(tmpBase, 'role-artifact');
+	const batch1 = path.join(tmpBase, 'batch1.json');
+	const batch2 = path.join(tmpBase, 'batch2.json');
+	fs.writeFileSync(
+		batch1,
+		JSON.stringify([
+			{ name: 'Ada Example', url: 'https://www.linkedin.com/in/ada-example/', headline: 'Senior Node.js Engineer', loc: 'Poland', stack: ['node', 'typescript', 'aws'], cls: 'full', notes: '7 yrs Node.js' },
+		]),
+	);
+	const r1 = JSON.parse(execFileSync(process.execPath, [helper, 'artifact', artDir, '--title', 'Senior Node.js — Poland', '--label', 'senior-node-poland', '--add', batch1, '--date', '2026-12-10'], { encoding: 'utf8' }));
+	assert.equal(r1.added, 1);
+	assert.equal(r1.match, 1);
+	assert.ok(fs.existsSync(path.join(artDir, 'index.html')));
+
+	fs.writeFileSync(
+		batch2,
+		JSON.stringify([
+			{ name: 'Ada Example', url: 'https://linkedin.com/in/ada-example/uk/?trk=1', headline: 'Dup', loc: 'Poland', stack: ['node'], cls: 'MATCH', notes: 'dup' },
+			{ name: 'Bad Lead', url: 'https://www.linkedin.com/sales/lead/ACw999,NAME_SEARCH,x', headline: 'Lead', loc: 'Poland', stack: ['node'], cls: 'MATCH', notes: 'bad' },
+			{ name: 'Taras Demo', url: 'https://www.linkedin.com/in/taras-demo/en/', headline: 'Full-Stack Dev', loc: 'Warsaw, Poland', stack: ['node', 'react'], cls: 'borderline', notes: '4.5 yrs Node.js' },
+		]),
+	);
+	const r2 = JSON.parse(execFileSync(process.execPath, [helper, 'artifact', artDir, '--title', 'Senior Node.js — Poland', '--label', 'senior-node-poland', '--add', batch2, '--date', '2026-12-16'], { encoding: 'utf8' }));
+	assert.equal(r2.added, 1);
+	assert.equal(r2.skippedDuplicates, 1);
+	assert.equal(r2.invalidSalesNav, 1);
+	assert.equal(r2.total, 2);
+	const lines = fs
+		.readFileSync(path.join(artDir, 'candidates.jsonl'), 'utf8')
+		.trim()
+		.split('\n')
+		.map((l) => JSON.parse(l));
+	assert.equal(lines[0].found, '2026-12-10', 'existing candidate must keep original found date');
+	assert.equal(lines[1].found, '2026-12-16', 'new candidate must get current found date');
+	assert.equal(lines[1].url, 'https://www.linkedin.com/in/taras-demo/', 'locale suffix must be stripped');
+	console.log('ok rf-helper — pitch-check, dedupe, tenure (incl. same-employer merge), artifact');
 
 	// 3. Verify CLI commands: list, doctor, init
 	const listOut = execFileSync(process.execPath, [BIN, 'list'], { encoding: 'utf8' });

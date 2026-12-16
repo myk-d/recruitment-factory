@@ -5,8 +5,8 @@ description: "Run LinkedIn candidate sourcing (regular LinkedIn search or fallba
 
 # LinkedIn Candidate Sourcing & Verification
 
-## ⛔ RULE #1 — NO JS, NO JS SCRIPTS, NO BROWSER INJECTIONS. EVER.
-Obey `references/browser-safety.md` and `references/privacy.md` in full. Never call `javascript_tool`/`javascript_exec`/`eval`, inject DOM/storage/cookies, call LinkedIn internal APIs, or run automated profile loops. Use only `navigate`, page-text/screenshot reads, and human clicks/scrolls. STOP and ask the recruiter if anything appears to need JS.
+## ⛔ RULE #1 — NO JS, NO JSON, NO BROWSER INJECTIONS. EVER.
+Obey `references/browser-safety.md` & `references/privacy.md`. Never run JS/scripts/`javascript_tool`/`eval`, inject JS/JSON/DOM/storage, call LinkedIn internal APIs, or run automated loops. Use normal `navigate`, page reads, and human pacing only; STOP and ask the recruiter if anything needs JS.
 
 ## Default Source & Storage
 - **Default search:** **regular LinkedIn search** (`--source linkedin`). Read ONLY the matching channel guide (`references/sourcing-linkedin-free.md` — or the other if `--source` overrides).
@@ -25,12 +25,12 @@ Obey `references/browser-safety.md` and `references/privacy.md` in full. Never c
    - **Immediate stop** on any pause, CAPTCHA, monthly limit, or restriction warning.
    - Track `searches`, `found`, `profilesChecked`.
 3. **Deduplicate Before Verifying:** Use `node scripts/rf-helper.mjs dedupe <existing.json> <incoming.json>` (or `references/crm.md` check) to skip known URLs and catch any `/sales/lead/` links before opening `/details/` pages.
-4. **Verify on Standard `/in/<slug>/` Profiles (never trust headlines alone):**
+4. **Verify on `/in/<slug>/` Profiles (never trust headlines):**
    - **Location:** matches `--location`.
-   - **Tech/Stack:** check `/details/skills/`, `/details/experience/` descriptions & tagged skills, About, posts (re-scroll once if lazy-loaded). Record role + dates evidence.
-   - **YoE (`--experienceNote`):** compute from dates — report both **first-use-to-today span** and **sum of roles naming the tech**. Both pass → **full match**; only first-use span passes → **borderline** (flag exact numbers); neither → **fail**.
-   - **Seniority & Certs:** verify titles/dates; reject headline-only claimers, empty profiles, and non-hands-on executives unless requested. Note unlinked/generic-icon employers in screening notes when relevant. **ISTQB applies ONLY to QA roles** when requested; certs require formal issuer/date/ID (`/details/certifications/`).
-5. **Save & Read-Back (`references/crm.md`):** Save `full` + `borderline` candidates without touching recruiter-owned fields (`connection`, `status`, `favorite`, `recruiterNotes`). Read back a sample and confirm counts add up.
+   - **Tech/Stack:** check `/details/skills/`, `/details/experience/` descriptions & tagged skills, About, posts (scroll incrementally if lazy-loaded). Record role + dates evidence.
+   - **YoE (`--experienceNote`):** compute from dates — **first-use span** & **sum of roles naming tech**. Both pass → `MATCH`; only span passes → `BORDERLINE` (flag exact numbers); neither → fail.
+   - **Seniority & Certs:** verify titles/dates; reject headline-only claimers, empty profiles, and non-hands-on executives unless requested. Note unlinked/generic-icon employers. **ISTQB = QA roles only**; certs need formal issuer/date/ID.
+5. **Always Create/Update Role Artifact (`references/crm.md`):** Run `node scripts/rf-helper.mjs artifact <dir> --title "..." --label "..." --add <new.json>` (or additively update the role's artifact) to append new `MATCH`/`BORDERLINE` candidates with today's `found: YYYY-MM-DD`, preserving existing `found` dates and recruiter fields (`status`, `fav`, `rec`). Read back to confirm counts.
 
 ## Final Summary
-Report: tool used, exact params/filters, `searches / found / checked`, pages remaining & queue size, saved counts (`full` + `borderline`) with evidence, near-misses (not saved), headline-only claimers, and any throttling/storage notices.
+Report tool used, params/filters, `searches / found / checked`, pages remaining & queue size, artifact path + added/skipped counts (`MATCH`/`BORDERLINE`) with evidence, near-misses (not saved), headline-only claimers, and any throttling notices.

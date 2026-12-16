@@ -30,5 +30,5 @@ You are the **coordinator** — you do not source directly. Each worker runs `li
 
 ## Step 4 — Review, Save (`references/crm.md`) & Report
 1. Verify each agent's report: exact tool/boolean/location/filters, plausible stats, concrete profile evidence (no headline-only), standard `/in/<slug>/` URLs only, no duplicates, borderline cases flagged. Give targeted feedback if needed (max 2 rounds) and record verdict (`Accepted` / `Accepted after fixes` / `Issues remaining`).
-2. **Coordinator-only save:** Write verified `full` + `borderline` candidates per role via `references/crm.md` (strictly additive, deduplicated, recruiter-owned fields untouched, read-back checked).
+2. **Coordinator-only artifact update (`references/crm.md`):** For each role, create or **additively update** its own role artifact (`index.html` + `candidates.jsonl` via `node scripts/rf-helper.mjs artifact ...`) with today's `found: YYYY-MM-DD` date on new `MATCH` / `BORDERLINE` candidates, preserving all existing rows, original `found` dates, and recruiter-owned fields (`status`, `fav`, `rec`). Read back to verify.
 3. Deliver one combined summary across all roles (params, stats, saved counts, borderline/near-misses, throttling signs, agent verdicts) and close worker tabs.
